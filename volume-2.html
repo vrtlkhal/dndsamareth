@@ -27,11 +27,14 @@
 </head>
 <body class="vol2">
 <div class="loader on" id="loader" aria-hidden="true"><img class="ld-img" src="img/chargement-1.webp" alt=""><div class="ld-txt"><span class="ld-vol">Deuxième Volume</span><span class="ld-title">Le monde, tel que tu le connais</span><i class="ld-bar"></i></div></div>
-<header class="topbar2">
-  <a class="tb-logo" href="index.html" aria-label="Accueil : D&amp;D Samaret"><img src="img/logo-titre.webp?v=1" width="479" height="240" alt="D&amp;D Samaret"></a>
-  <nav class="tb-vols" aria-label="Volumes"><a href="volume-1.html"><b>I</b><span class="vt">Les Règles du jeu</span><span class="vs">Règles</span></a><a href="volume-2.html" aria-current="page"><b>II</b><span class="vt">Le monde</span><span class="vs">Monde</span></a><a href="volume-3.html"><b>III</b><span class="vt">Le Personnage</span><span class="vs">Personnage</span></a></nav>
-  <nav class="tb-ch" aria-label="Chapitres de ce volume"><a href="#reperes" data-sec="reperes"><i>IV</i>Ce que tout le monde sait</a><a href="#samareth" data-sec="samareth"><i>V</i>Le pays et son temps</a></nav>
-</header>
+<header class="mast"><a class="mast-logo" href="index.html" aria-label="Accueil : D&amp;D Samaret"><img src="img/logo-titre.webp?v=1" width="479" height="240" alt="D&amp;D Samaret"></a></header>
+<nav class="dock" aria-label="Navigation principale">
+  <a class="dock-home" href="index.html" aria-label="Accueil"><img src="img/favicon.png?v=2" width="64" height="64" alt=""><span class="dh-i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-5v-6h-4v6H5a1 1 0 0 1-1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span><span class="dh-l">Accueil</span></a>
+  <span class="dock-sep" aria-hidden="true"></span>
+  <a class="dv" href="volume-1.html"><b>I</b><span class="dl"><span class="dl-l">Les Règles du jeu</span><span class="dl-s">Règles</span></span></a><a class="dv" href="volume-2.html" aria-current="page"><b>II</b><span class="dl"><span class="dl-l">Le monde</span><span class="dl-s">Monde</span></span></a><a class="dv" href="volume-3.html"><b>III</b><span class="dl"><span class="dl-l">Le Personnage</span><span class="dl-s">Personnage</span></span></a>
+  <button class="dock-ch" type="button" aria-expanded="false" aria-controls="chsheet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span class="dc-l">Chapitres</span><span class="dc-cur" aria-hidden="true"></span></button>
+</nav>
+<div class="chsheet" id="chsheet" role="dialog" aria-label="Chapitres du volume" hidden><p class="chs-t">Deuxième Volume · chapitres</p><nav class="chs-l"><a href="#reperes" data-sec="reperes"><i>IV</i><span>Ce que tout le monde sait</span></a><a href="#samareth" data-sec="samareth"><i>V</i><span>Le pays et son temps</span></a></nav></div>
 <main class="v2">
 <div class="volume wrap" id="volume-2"><span class="vol-num">Deuxième Volume</span><h2 class="vol-title">Le monde, tel que tu le connais</h2><p class="vol-sub">Chapitres IV et V : ce que tout le monde sait. Ce que ton personnage sait de plus est dans son cahier.</p></div>
 <section id="reperes">

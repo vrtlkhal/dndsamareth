@@ -2005,22 +2005,27 @@ if ($("#quiz")) { renderQuiz(); renderResults(); renderStats(); renderChoices();
 if ($("#savoirGrid")) renderSavoir();
 })();
 
-/* ---------- Barre de navigation : chapitre actif, hauteur ---------- */
+/* ---------- Navigation : capsule (ordinateur), barre d'onglets (téléphone), chapitres ---------- */
 (() => {
-  const tb = document.querySelector(".topbar2"); if (!tb) return;
-  const setH = () => document.documentElement.style.setProperty("--tbh", tb.offsetHeight + "px");
-  const sm = () => { const on = scrollY > 60; if (tb.classList.contains("small") !== on) { tb.classList.toggle("small", on); setTimeout(setH, 320); } };
-  setH(); addEventListener("resize", setH); addEventListener("scroll", sm, {passive:true}); sm();
-  tb.querySelector(".tb-logo img").addEventListener("load", setH);
-  const L = [...tb.querySelectorAll(".tb-ch a")]; if (!L.length) return;
+  const dock = document.querySelector(".dock"); if (!dock) return;
+  const root = document.documentElement, mob = matchMedia("(max-width:900px)");
+  const setH = () => { const r = dock.getBoundingClientRect(); root.style.setProperty("--dockb", Math.round(r.bottom) + "px"); root.style.setProperty("--tbh", mob.matches ? "8px" : (dock.offsetHeight + 20) + "px"); };
+  setH(); addEventListener("resize", setH); addEventListener("scroll", () => { if (!mob.matches) root.style.setProperty("--dockb", Math.round(dock.getBoundingClientRect().bottom) + "px"); }, {passive:true});
+  const btn = dock.querySelector(".dock-ch"), sh = document.getElementById("chsheet"); if (!btn || !sh) return;
+  const close = () => { sh.hidden = true; btn.setAttribute("aria-expanded", "false"); };
+  const open = () => { setH(); sh.hidden = false; btn.setAttribute("aria-expanded", "true"); const a = sh.querySelector('[aria-current="true"]') || sh.querySelector("a"); if (a) a.focus({preventScroll:true}); };
+  btn.addEventListener("click", e => { e.stopPropagation(); sh.hidden ? open() : close(); });
+  document.addEventListener("click", e => { if (!sh.hidden && !sh.contains(e.target) && e.target !== btn) close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !sh.hidden) { close(); btn.focus(); } });
+  const L = [...sh.querySelectorAll("a")], cur = btn.querySelector(".dc-cur");
+  L.forEach(a => a.addEventListener("click", () => setTimeout(close, 0)));
   const secs = L.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
-  const mark = id => L.forEach(a => { const on = a.dataset.sec === id; a.setAttribute("aria-current", String(on)); if (on) { const ch = tb.querySelector(".tb-ch"); if (ch.scrollWidth > ch.clientWidth) ch.scrollTo({left:a.offsetLeft - ch.clientWidth / 2 + a.clientWidth / 2, behavior:"smooth"}); } });
-  const pick = () => { const y = tb.offsetHeight + 40; let cur = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= y) cur = s; }); if (cur) mark(cur.id); };
+  const mark = id => L.forEach(a => { const on = a.dataset.sec === id; a.setAttribute("aria-current", String(on)); if (on && cur) cur.textContent = a.querySelector("span").textContent; });
+  const pick = () => { const y = (parseFloat(getComputedStyle(root).getPropertyValue("--tbh")) || 0) + 60; let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= y) c = s; }); if (c) mark(c.id); };
   addEventListener("scroll", () => { clearTimeout(pick.t); pick.t = setTimeout(pick, 60); }, {passive:true});
   document.querySelectorAll("details.band").forEach(d => d.addEventListener("toggle", () => setTimeout(pick, 50)));
   pick();
 })();
-
 /* ---------- Écran de chargement entre les pages ---------- */
 (() => {
   const PAGES = {
