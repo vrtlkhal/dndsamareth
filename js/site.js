@@ -597,8 +597,8 @@ function renderPickInfo() {
   set("#lnBg", bg ? mark("bg", bg) + esc(`Renforce ${BACKGROUNDS[bg].c.join(", ")} · don : ${BACKGROUNDS[bg].f} · compétences : ${BACKGROUNDS[bg].s}.`) : "Choisis un historique.");
   [["#qSp", "sp", sp], ["#qCls", "c", c], ["#qBg", "bg", bg]].forEach(([id, kind, k]) => { const n = $(id); if (!n) return; n.replaceChildren(); if (k) n.append(infoBtn(kind, k, "?")); });
 }
-/* Genre : mâle, femelle ou non communiqué */
-const GENRES = [["m", "Mâle", "male"], ["f", "Femelle", "female"], ["n", "Non communiqué", ""]];
+/* Genre : masculin, féminin, agenré ou non communiqué */
+const GENRES = [["m", "Masculin", "male"], ["f", "Féminin", "female"], ["a", "Agenré", "androgynous"], ["n", "Non communiqué", ""]];
 const genreTxt = () => (GENRES.find(g => g[0] === state.a.genre) || [])[1] || "";
 const genreEn = () => (GENRES.find(g => g[0] === state.a.genre) || [])[2] || "";
 function renderGenre() {
@@ -1022,8 +1022,8 @@ function refreshSummary() {
   if (typeof renderPrompts === "function") renderPrompts();
   const t = buildSummary();
   $("#summary").textContent = t;
-  $("#btnWa").href = "https://wa.me/?text=" + encodeURIComponent(t);
-  $("#btnMail").href = "mailto:?subject=" + encodeURIComponent("Mon personnage — D&D Samaret") + "&body=" + encodeURIComponent(t);
+  if ($("#btnWa")) $("#btnWa").href = "https://wa.me/?text=" + encodeURIComponent(t);
+  if ($("#btnMail")) $("#btnMail").href = "mailto:?subject=" + encodeURIComponent("Mon personnage — D&D Samaret") + "&body=" + encodeURIComponent(t);
 }
 on("#btnCopy", "click", async () => {
   try { await navigator.clipboard.writeText(buildSummary()); toast("Copié !"); }
@@ -1661,6 +1661,7 @@ async function makePdf() {
 
     /* ---------- Page d'index (remplie à la fin, quand les numéros de page sont connus) ---------- */
     page(); const IDX = doc.getNumberOfPages(); const SEC = [];
+    page(); const RECAP = doc.getNumberOfPages(); SEC.push(["fiche", "Qui est " + heroName(), RECAP]);
     const toPng = src => new Promise(ok => { const im = new Image(); im.onload = () => { try { const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight; c.getContext("2d").drawImage(im, 0, 0); ok(c.toDataURL("image/png")); } catch (e) { ok(null); } }; im.onerror = () => ok(null); im.src = src; });
     const ICO = {}; await Promise.all([["regles", "img/menu/regles.webp"], ["fiche", "img/menu/fiche.webp"], ["monde", "img/menu/monde.webp"], ["journal", "img/menu/questionnaire.webp"], ["notes", "img/menu/envoyer.webp"]].map(async ([k, f]) => { ICO[k] = await toPng(f); }));
     const icon = (k, x, yy, s0) => { if (ICO[k]) try { doc.addImage(ICO[k], "PNG", x, yy, s0, s0); } catch (e) {} };
@@ -1685,7 +1686,9 @@ async function makePdf() {
       P.push(H0 + (who ? ", " + who : "") + (bg0 ? ", " + BACKGROUNDS[bg0].n.toLowerCase() + " avant l'aventure" : "") + ".");
       if (tr0.length) P.push("On le dit " + tr0.join(", ") + ".");
       const src = pick("source"); if (src && src[2]) P.push(src[2]);
-      if (txt("origine")) P.push("Il vient " + lw(txt("origine")).replace(/\.$/, "") + ".");
+      const mi = pick("milieu"); if (mi) P.push("Il a grandi " + lw(mi[0]).replace(/\.$/, "") + ".");
+      const me = pick("metier"); if (me) P.push("Avant l'aventure : " + lw(me[0]).replace(/\.$/, "") + ".");
+      if (txt("perte")) P.push("Il a perdu : " + lw(txt("perte")).replace(/\.$/, "") + ".");
       if (txt("libre")) P.push(txt("libre"));
       if (txt("quete")) P.push("Il cherche : " + lw(txt("quete")).replace(/\.$/, "") + ".");
       if (txt("ideal")) P.push("Son idéal : " + txt("ideal").replace(/\.$/, "") + ".");
@@ -1694,8 +1697,20 @@ async function makePdf() {
       const de = pick("destination"), mo = pick("motif");
       if (de || mo) P.push("Il" + (de ? " " + de[2] : "") + (mo ? (de ? ", pour " : " part pour ") + mo[2] : "") + ".");
       const st = full ? `CA ${S.ac} · PV ${S.hp} · initiative ${sgn(S.init)} · meilleure caractéristique : ${S.abil.slice().sort((a, b) => b.v - a.v)[0].n} ${S.abil.slice().sort((a, b) => b.v - a.v)[0].v}` : "";
-      return {t:P.join(" "), st};
+      let t = P.join(" ");
+      if (state.a.genre === "f") t = t.replace(/\bIl\b/g, "Elle").replace(/\bil\b/g, "elle").replace(/On le dit/g, "On la dit");
+      return {t, st};
     };
+    /* ---------- Page « Qui est… » : le récapitulatif, juste après le sommaire ---------- */
+    { const yKeep = y, B = bref(); doc.setPage(RECAP); y = M + 16;
+      font(F.deco, "normal", 21, GOLDS); doc.splitTextToSize(C("Qui est " + heroName() + " ?"), CW).forEach(l => { doc.text(l, W / 2, y, {align:"center"}); y += 9; });
+      y -= 3; sepAt(y, 70); y += 14;
+      const idl = [S.sp ? SPECIES[S.sp].n : "", genreTxt(), S.c ? CLASSES[S.c].n + ", niveau 1" : "", state.bg ? BACKGROUNDS[state.bg].n : "", txt("taille")].filter(Boolean).join("  ·  ");
+      if (idl) { font(F.rub, "normal", 10.5, GOLD); doc.splitTextToSize(C(idl), CW).forEach(l => { doc.text(l, W / 2, y, {align:"center"}); y += 6; }); y += 6; }
+      font(F.body, "normal", 12.5, INK); doc.splitTextToSize(C(B.t), CW).forEach(l => { if (y < H - M - 30) { doc.text(l, M, y); y += 6.4; } });
+      if (B.st) { y += 6; font(F.body, "italic", 10.5, MUT); doc.splitTextToSize(C(B.st), CW).forEach(l => { doc.text(l, M, y); y += 5.2; }); }
+      if (txt("secret")) { y += 8; font(F.rub, "normal", 7.6, RED); doc.text("SECRET, POUR LE MAÎTRE DU JEU SEULEMENT", M, y, {charSpace:.5}); y += 5.5; font(F.body, "italic", 11, INK); doc.splitTextToSize(C(txt("secret")), CW).forEach(l => { doc.text(l, M, y); y += 5.6; }); }
+      doc.setPage(doc.getNumberOfPages()); y = yKeep; }
     /* ---------- Troisième Volume ---------- */
     secHead("monde", "Le monde, tel que tu le connais", "Ce que tout le monde sait, et ce que tu es seul à savoir.");
     title("Ce que tout le monde sait");
