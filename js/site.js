@@ -205,7 +205,7 @@ const Q = [
   {p:"L'histoire",id:"secret",type:"c",trope:true,q:"Quel secret cache-t-il ? (Seul le Maître du Jeu le lira.)",o:[["Il a commis un crime jamais puni",{}],["Il n'est pas celui qu'il prétend être",{}],["Il est recherché, sous un autre nom",{}],["Il entend une voix que nul n'entend",{}],["Il a appartenu à une société secrète",{}],["Il porte un objet qu'il n'aurait pas dû prendre",{}],["Son sang cache une ascendance inattendue",{}],["Il a peur de ce qu'il est vraiment",{}],["Autre chose : je le préciserai à la fin",{}]]},
   {p:"L'histoire",id:"quete",type:"c",trope:true,q:"Que cherche-t-il ?",o:[["La vengeance",{}],["La rédemption",{}],["Le savoir, un secret perdu",{}],["La fortune",{}],["La gloire, un nom dans les chansons",{}],["Retrouver quelqu'un",{}],["Protéger les siens",{}],["La liberté",{}],["Autre chose : je le préciserai à la fin",{}]]},
   {p:"L'auberge",id:"auberge",type:"c",q:"Ce soir, ton personnage dort à la Herse, une petite place forte et son auberge au col des Crocs, sur la route du Commerce entre la Porte de Baldur et l'Amn. Pourquoi est-il là ?",h:"La nuit de Mi-Hiver, une tempête ferme le col. Chacun dort selon sa bourse : la suite pour les plus riches, les combles pour les autres.",o:[
-    ["Il fait route vers Sam'Areth, la cité des savants, pour y chercher une réponse",{mag:1,clr:1,sag:1,scr:1},"fait route vers Sam'Areth, où il espère trouver une réponse"],
+    ["Il fait route vers Sam'Areth pour y chercher une réponse",{mag:1,clr:1,sag:1,scr:1},"fait route vers Sam'Areth, où il espère trouver une réponse"],
     ["Il porte un objet rare, qu'il veut vendre ou faire estimer",{mag:1,brd:1,sag:1},"porte un objet rare, qu'il veut vendre ou faire estimer"],
     ["Il fuit quelqu'un, ou quelque chose",{rou:1,occ:1,cri:1},"fuit quelqu'un, ou quelque chose"],
     ["Un message anonyme lui a donné rendez-vous ici",{occ:1,ens:1},"répond à un message anonyme qui lui a donné rendez-vous ici"],
@@ -274,20 +274,28 @@ function renderQuiz() {
     const cur = Array.isArray(state.a[q.id]) ? state.a[q.id] : [];
     const wrap = el("div", {class:"options", role:"group", "aria-labelledby":"qt", style:"grid-template-columns:repeat(auto-fill,minmax(140px,1fr))"});
     q.o.forEach(label => {
-      wrap.append(el("button", {class:"opt", type:"button", "aria-pressed":String(cur.includes(label)), onclick:() => {
+      wrap.append(el("button", {class:"opt pick", type:"button", "aria-pressed":String(cur.includes(label)), onclick:() => {
         const s = new Set(Array.isArray(state.a[q.id]) ? state.a[q.id] : []);
         if (s.has(label)) s.delete(label); else if (s.size < q.max) s.add(label); else { toast(`${q.max} mots au maximum`); return; }
         state.a[q.id] = [...s]; save(); renderQuiz(); refreshSummary();
-      }, text:label}));
+      }}, el("span", {class:"dot sq", "aria-hidden":"true"}), el("span", {class:"ol", text:label})));
     });
     box.append(el("p", {class:"empty", text:`${cur.length} / ${q.max} choisi${cur.length > 1 ? "s" : ""}`}), wrap);
   } else if (q.type === "c") {
     const wrap = el("div", {class:"options", role:"group", "aria-labelledby":"qt"});
     q.o.forEach(([label], k) => {
-      wrap.append(el("button", {class:"opt", type:"button", "aria-pressed":String(state.a[q.id] === k), onclick:() => {
-        state.a[q.id] = k; save(); renderResults(); renderChoices();
-        const nx = qStep(state.i, 1); if (nx < n) { state.i = nx; save(); renderQuiz(); } else { renderQuiz(); finish(); }
-      }, text:label}));
+      wrap.append(el("button", {class:"opt pick", type:"button", "aria-pressed":String(state.a[q.id] === k), onclick:ev => {
+        state.a[q.id] = k; save();
+        wrap.querySelectorAll(".opt").forEach(b => { b.setAttribute("aria-pressed", "false"); b.classList.remove("just"); });
+        ev.currentTarget.setAttribute("aria-pressed", "true"); ev.currentTarget.classList.add("just");
+        const nb = box.querySelector(".qnav .btn:not(.ghost)"); if (nb && !nb.dataset.last) nb.textContent = "Suivant";
+        clearTimeout(renderQuiz.adv); const here = state.i;
+        renderQuiz.adv = setTimeout(() => {
+          renderResults(); renderChoices();
+          if (state.i !== here) return;
+          const nx = qStep(state.i, 1); if (nx < n) { state.i = nx; save(); renderQuiz(); } else { renderQuiz(); finish(); }
+        }, 520);
+      }}, el("span", {class:"dot", "aria-hidden":"true"}), el("span", {class:"ol", text:label})));
     });
     box.append(wrap);
   } else {
@@ -299,14 +307,16 @@ function renderQuiz() {
     ta.addEventListener("input", () => { state.a[q.id] = ta.value; save(); refreshSummary(); clearTimeout(renderQuiz.t); renderQuiz.t = setTimeout(renderResults, 400); });
     box.append(ta);
   }
-  const prev = el("button", {class:"btn ghost", type:"button", onclick:() => { state.i = Math.max(0, qStep(state.i, -1)); save(); renderQuiz(); }, text:"Précédent"});
+  const prev = el("button", {class:"btn ghost", type:"button", onclick:() => { clearTimeout(renderQuiz.adv); state.i = Math.max(0, qStep(state.i, -1)); save(); renderQuiz(); }, text:"Précédent"});
   if (qStep(i, -1) < 0) prev.disabled = true;
   const isLast = qStep(i, 1) >= n;
   const next = el("button", {class:"btn", type:"button", onclick:() => {
     if (isLast) finish(); else { state.i = qStep(state.i, 1); save(); renderQuiz(); }
-  }, text:isLast ? "Voir mes résultats" : (q.type === "c" ? "Passer" : "Suivant")});
+  }, text:isLast ? "Voir mes résultats" : (q.type === "c" && state.a[q.id] == null ? "Passer cette question" : "Suivant")});
+  if (isLast) next.dataset.last = "1";
   box.append(el("div", {class:"qnav"}, prev, next));
-  if (renderQuiz.ready && box.getBoundingClientRect().top < 72) box.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+  const tbh = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--tbh")) || 100;
+  if (renderQuiz.ready && box.getBoundingClientRect().top < tbh + 4) box.scrollIntoView({block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
   renderQuiz.ready = true;
 }
 

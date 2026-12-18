@@ -685,6 +685,20 @@ dialog.info .ifoot{padding:10px 14px 14px}
 .comp-intro ul{margin:8px 0 0;padding-left:1.1em}
 .comp-intro li{margin:2px 0}
 
+/* ---------- Réponses du questionnaire ---------- */
+.opt.pick{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;cursor:pointer;text-align:left;border:1px solid rgba(212,175,55,.28);background:rgba(20,12,40,.55);transition:border-color .15s,background .15s,transform .15s,box-shadow .2s}
+.opt.pick .dot{flex:0 0 24px;width:24px;height:24px;border-radius:50%;border:2px solid rgba(212,175,55,.65);display:grid;place-items:center;transition:background .15s,border-color .15s}
+.opt.pick .dot.sq{border-radius:7px}
+.opt.pick .ol{flex:1 1 auto}
+.opt.pick:hover{border-color:rgba(212,175,55,.75);background:rgba(212,175,55,.08)}
+.opt.pick:active{transform:scale(.99)}
+.opt.pick[aria-pressed="true"]{border-color:#d4af37;background:linear-gradient(90deg,rgba(212,175,55,.24),rgba(166,77,255,.16));box-shadow:0 0 0 1px rgba(212,175,55,.55),0 0 20px rgba(212,175,55,.18);color:#fff}
+.opt.pick[aria-pressed="true"] .dot{background:#d4af37;border-color:#f1d98a}
+.opt.pick[aria-pressed="true"] .dot::after{content:"✓";color:#1a1230;font:800 .85rem/1 system-ui,sans-serif}
+.opt.pick.just{animation:pickpulse .5s ease}
+@keyframes pickpulse{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.opt.pick.just{animation:none}}
+
 section,details.band,#quiz,#results{scroll-margin-top:84px}
 .scroll-cue{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
 .hx-link{display:inline-block;padding:8px 0}
