@@ -634,7 +634,7 @@ function renderGenre() {
   GENRES.forEach(([k, t]) => box.append(el("button", {type:"button", role:"radio", "aria-checked":String(state.a.genre === k), text:t, onclick:() => { state.a.genre = k; save(); renderGenre(); renderSheet(); refreshSummary(); if (typeof renderPrompts === "function") renderPrompts(); if (typeof renderSteps === "function") renderSteps(); renderCheck(); }})));
 }
 /* Taille : fourchettes AideDD 2024 (« Description des espèces »), en cm. L'aasimar n'y figure pas. */
-const HEIGHT = {dra:{M:[150,215]}, elf:{M:[150,185]}, gno:{P:[90,120]}, gol:{M:[215,245]}, hal:{P:[60,90]}, hum:{M:[120,215],P:[60,120]}, nai:{M:[120,150]}, orc:{M:[180,215]}, tie:{M:[120,215],P:[90,120]}};
+const HEIGHT = {aas:{M:[135,200]} /* maison : moyenne elfe (1,50–1,85) et humain (1,20–2,15) */, dra:{M:[150,215]}, elf:{M:[150,185]}, gno:{P:[90,120]}, gol:{M:[215,245]}, hal:{P:[60,90]}, hum:{M:[120,215],P:[60,120]}, nai:{M:[120,150]}, orc:{M:[180,215]}, tie:{M:[120,215],P:[90,120]}};
 const cmTxt = cm => (cm >= 100 ? (cm / 100).toFixed(2).replace(".", ",") + " m" : cm + " cm");
 function renderHeight() {
   const box = $("#heightBox"); if (!box) return; box.replaceChildren();
