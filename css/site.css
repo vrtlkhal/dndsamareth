@@ -713,6 +713,11 @@ dialog.info .ifoot{padding:10px 14px 14px}
 .seg-g button:hover{border-color:#d4af37}
 .seg-g button[aria-checked="true"]{background:linear-gradient(180deg,#f3dc93,#cfa23f);border-color:#f1d98a;color:#1a1230}
 
+/* Cases des caractéristiques : jamais de texte hors du cadre */
+.stat{min-width:0;overflow-wrap:anywhere}
+.stat .n,.stat .m,.stat .b{overflow-wrap:anywhere;hyphens:auto}
+@media (max-width:400px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))!important}.stat .n{font-size:.68rem;letter-spacing:.02em}}
+
 section,details.band,#quiz,#results{scroll-margin-top:84px}
 .scroll-cue{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
 .hx-link{display:inline-block;padding:8px 0}

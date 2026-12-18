@@ -118,28 +118,12 @@ const Q = [
     ["Touché par le plan céleste",{aas:2}],
     ["Féroce et endurant",{orc:2}],
     ["Humain, tout simplement",{hum:2}]]},
-  {p:"L'origine",id:"trait",type:"c",q:"Quel don de naissance lui ressemble ?",o:[
-    ["Un souffle de dragon",{dra:2}],
-    ["Ne jamais dormir, vivre des siècles",{elf:2}],
-    ["Une chance insolente",{hal:2}],
-    ["Résister au poison et à la fatigue",{nai:2}],
-    ["Me relever quand je devrais tomber",{orc:2}],
-    ["Devenir immense",{gol:2}],
-    ["Parler aux animaux, bricoler des machines",{gno:2}],
-    ["Soigner d'une lumière céleste",{aas:2}],
-    ["Être bon un peu partout",{hum:2}],
-    ["Une magie de feu ou d'ombre héritée",{tie:2}]]},
   {p:"Le style",id:"porte",type:"c",q:"Une lourde porte verrouillée barre la route. Que fais-tu ?",h:"Chaque tentative incertaine se résout par un jet de d20 + modificateur, contre une difficulté que seul le MJ connaît.",o:[
     ["Je l'enfonce",{bar:2,gue:1,gol:1},"Devant un obstacle, la force d'abord."],
     ["Je la crochète",{rou:2,cri:1},"Aucune serrure ne lui résiste longtemps."],
     ["Je cherche un sort ou un mécanisme caché",{mag:2,ens:1,gno:1},"Un obstacle est une énigme à comprendre."],
     ["Je convaincs le garde de l'ouvrir",{brd:2,pal:1,occ:1,cha:1},"Les mots ouvrent plus de portes que les clés."],
     ["Je cherche une autre entrée",{rod:2,moi:1,dru:1},"Il y a toujours un autre chemin."]]},
-  {p:"Le style",id:"fort",type:"c",q:"Un ennemi bien plus fort que la compagnie surgit. Que fais-tu ?",o:[
-    ["Je le provoque pour protéger les autres",{pal:2,gue:2,bar:1},"Se dresse entre le danger et les siens."],
-    ["Je le contourne pour frapper dans son dos",{rou:2,moi:1},"Ne combat jamais de face quand on peut l'éviter."],
-    ["Je le ralentis ou l'entrave par la magie",{mag:2,dru:1,ens:1,clr:1},"Préfère maîtriser un combat que le gagner à coups d'épée."],
-    ["Je tente de négocier",{brd:2,occ:1},"Croit qu'on peut toujours parler, même à un monstre."]]},
   {p:"Le style",id:"source",type:"c",q:"D'où ton personnage tire-t-il sa force ?",h:"Chaque classe repose sur une caractéristique principale : c'est là qu'il faudra placer ton meilleur score.",o:[
     ["De l'entraînement et de la discipline",{gue:2,moi:2},"Sa force vient de l'entraînement et de la discipline."],
     ["D'une fureur intérieure",{bar:2},"Une fureur sourde gronde en son cœur."],
@@ -175,15 +159,6 @@ const Q = [
   {p:"Le caractère",id:"traits",type:"m",max:3,q:"Choisis jusqu'à trois mots qui le décrivent.",o:[
     "courageux","prudent","curieux","rieur","taciturne","loyal","ambitieux","rancunier",
     "généreux","impulsif","rusé","mélancolique","fier","bienveillant","bavard","méfiant"]},
-  {p:"Le style",id:"reve",type:"c",q:"Quel pouvoir rêverait-il de maîtriser ?",o:[
-    ["Me transformer en animal",{dru:2}],
-    ["Lancer une boule de feu",{ens:2,mag:2}],
-    ["Entrer dans une rage dévastatrice",{bar:2}],
-    ["Me fondre dans l'ombre",{rou:2,moi:1}],
-    ["Soigner d'un toucher",{pal:2,clr:2}],
-    ["Murmurer avec une entité mystérieuse",{occ:2}],
-    ["Inspirer les autres par la musique",{brd:2}],
-    ["Ne jamais manquer ma cible",{rod:2,gue:1}]]},
   {p:"L'origine",id:"milieu",type:"c",q:"Où a-t-il grandi ?",h:"L'historique, c'est sa vie d'avant : il donne +2/+1 à deux de ses trois caractéristiques (ou +1 aux trois), deux compétences, un outil et un petit don.",o:[
     ["Au temple",{aco:2,erm:1,clr:1}],
     ["À l'atelier ou au marché",{arn:2,mch:2}],
@@ -199,11 +174,8 @@ const Q = [
     ["Voler, crocheter",{cri:3}],["Soigner par les plantes, loin du monde",{erm:3}],["Travailler la terre et les bêtes",{fer:3}],["Monter la garde",{gar:3}],
     ["Guider en pays sauvage",{gui:3}],["Acheter et vendre",{mch:3}],["Naviguer",{mrn:3}],["Commander, briller en société",{nob:3}],
     ["Étudier",{sag:3}],["Copier et archiver",{scr:3}],["Combattre dans une armée",{sol:3}],["Errer, vivre de peu",{voy:3}]]},
-  {p:"L'histoire",id:"origine",type:"c",trope:true,q:"D'où vient-il ?",o:[["D'un village de paysans ou de bergers",{}],["D'un port, parmi les marins",{}],["D'une grande cité, comme la Porte de Baldur",{}],["D'une famille noble, déchue ou non",{}],["D'un temple, d'un monastère ou d'un ordre",{}],["Des terres sauvages, d'un clan ou d'une tribu",{}],["De la rue : orphelin des bas quartiers",{}],["D'une caravane, toujours sur la route",{}],["D'un lieu dont il ne se souvient pas",{}],["Autre chose : je le préciserai à la fin",{}]]},
   {p:"L'histoire",id:"perte",type:"c",trope:true,q:"Qu'a-t-il perdu ?",o:[["Un être cher, mort ou disparu",{}],["Sa famille, dispersée",{}],["Son foyer, brûlé ou pris",{}],["Un titre, un rang, un héritage",{}],["Un objet de famille, volé",{}],["Sa foi, ou ce en quoi il croyait",{}],["Une partie de sa mémoire",{}],["Rien encore, et il le redoute",{}],["Autre chose : je le préciserai à la fin",{}]]},
-  {p:"L'histoire",id:"dette",type:"c",trope:true,q:"À qui doit-il quelque chose ?",o:[["À quelqu'un qui lui a sauvé la vie",{}],["À des créanciers peu patients",{}],["À un mourant, à qui il a fait une promesse",{}],["À un maître, un ordre ou un dieu qu'il sert",{}],["À un mentor qui lui a tout appris",{}],["À quelqu'un qu'il a trahi, et qu'il veut réparer",{}],["À personne",{}],["Autre chose : je le préciserai à la fin",{}]]},
   {p:"L'histoire",id:"secret",type:"c",trope:true,q:"Quel secret cache-t-il ? (Seul le Maître du Jeu le lira.)",o:[["Il a commis un crime jamais puni",{}],["Il n'est pas celui qu'il prétend être",{}],["Il est recherché, sous un autre nom",{}],["Il entend une voix que nul n'entend",{}],["Il a appartenu à une société secrète",{}],["Il porte un objet qu'il n'aurait pas dû prendre",{}],["Son sang cache une ascendance inattendue",{}],["Il a peur de ce qu'il est vraiment",{}],["Autre chose : je le préciserai à la fin",{}]]},
-  {p:"L'histoire",id:"quete",type:"c",trope:true,q:"Que cherche-t-il ?",o:[["La vengeance",{}],["La rédemption",{}],["Le savoir, un secret perdu",{}],["La fortune",{}],["La gloire, un nom dans les chansons",{}],["Retrouver quelqu'un",{}],["Protéger les siens",{}],["La liberté",{}],["Autre chose : je le préciserai à la fin",{}]]},
   {p:"L'auberge",id:"auberge",type:"c",q:"Ce soir, ton personnage dort à la Herse, une petite place forte et son auberge au col des Crocs, sur la route du Commerce entre la Porte de Baldur et l'Amn. Pourquoi est-il là ?",h:"La nuit de Mi-Hiver, une tempête ferme le col. Chacun dort selon sa bourse : la suite pour les plus riches, les combles pour les autres.",o:[
     ["Il fait route vers Sam'Areth pour y chercher une réponse",{mag:1,clr:1,sag:1,scr:1},"fait route vers Sam'Areth, où il espère trouver une réponse"],
     ["Il porte un objet rare, qu'il veut vendre ou faire estimer",{mag:1,brd:1,sag:1},"porte un objet rare, qu'il veut vendre ou faire estimer"],
