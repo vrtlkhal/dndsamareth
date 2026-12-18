@@ -430,6 +430,7 @@ function portrait() {
   if (txt("but_lieu")) inn.push("Le lieu, sur la route : " + txt("but_lieu"));
   if (inn.length) sec.push(["Ce soir, à la Herse", inn]);
   const vis = [];
+  if (genreTxt()) vis.push("Genre : " + genreTxt());
   if (txt("taille") || txt("poids")) vis.push("Gabarit : " + [txt("taille"), txt("poids")].filter(Boolean).join(", "));
   if (txt("allure")) vis.push("Allure : " + txt("allure"));
   if (txt("visage")) vis.push("Visage : " + txt("visage"));
@@ -624,6 +625,14 @@ function renderPickInfo() {
   set("#lnBg", bg ? mark("bg", bg) + esc(`Renforce ${BACKGROUNDS[bg].c.join(", ")} · don : ${BACKGROUNDS[bg].f} · compétences : ${BACKGROUNDS[bg].s}.`) : "Choisis un historique.");
   [["#qSp", "sp", sp], ["#qCls", "c", c], ["#qBg", "bg", bg]].forEach(([id, kind, k]) => { const n = $(id); if (!n) return; n.replaceChildren(); if (k) n.append(infoBtn(kind, k, "?")); });
 }
+/* Genre : mâle, femelle ou non communiqué */
+const GENRES = [["m", "Mâle", "male"], ["f", "Femelle", "female"], ["n", "Non communiqué", ""]];
+const genreTxt = () => (GENRES.find(g => g[0] === state.a.genre) || [])[1] || "";
+const genreEn = () => (GENRES.find(g => g[0] === state.a.genre) || [])[2] || "";
+function renderGenre() {
+  const box = $("#pickGenre"); if (!box) return; box.replaceChildren();
+  GENRES.forEach(([k, t]) => box.append(el("button", {type:"button", role:"radio", "aria-checked":String(state.a.genre === k), text:t, onclick:() => { state.a.genre = k; save(); renderGenre(); renderSheet(); refreshSummary(); if (typeof renderPrompts === "function") renderPrompts(); if (typeof renderSteps === "function") renderSteps(); renderCheck(); }})));
+}
 /* Taille : fourchettes AideDD 2024 (« Description des espèces »), en cm. L'aasimar n'y figure pas. */
 const HEIGHT = {dra:{M:[150,215]}, elf:{M:[150,185]}, gno:{P:[90,120]}, gol:{M:[215,245]}, hal:{P:[60,90]}, hum:{M:[120,215],P:[60,120]}, nai:{M:[120,150]}, orc:{M:[180,215]}, tie:{M:[120,215],P:[90,120]}};
 const cmTxt = cm => (cm >= 100 ? (cm / 100).toFixed(2).replace(".", ",") + " m" : cm + " cm");
@@ -657,7 +666,7 @@ function renderHeight() {
 function renderSteps() {
   const nav = $("#steps"); if (!nav) return;
   const c = curCls(), sp = curSp(), K = KIT[c];
-  const st1 = !!(c && sp && state.bg && (!LINEAGE[sp] || state.sh.lin));
+  const st1 = !!(c && sp && state.a.genre && state.bg && (!LINEAGE[sp] || state.sh.lin));
   const st2 = 27 - spent() === 0 && !!state.bg && (state.mode === "111" || (state.slots[0] && state.slots[1]));
   const st3 = !!K && state.sh.skills.length >= K.n && (!SPSKILL[sp] || state.sh.spSkill) && (!K.exp || state.sh.exp.length >= K.exp) && (!K.ma || state.sh.mastery);
   const sm = c && spellMax(c); let st4 = !!c; if (sm) { const pk = spellPick(c); st4 = pk.c.length >= sm.c && pk.l.length >= sm.l; }
@@ -849,7 +858,7 @@ function gearForPrompt(S) {
 function buildPrompts() {
   const S = computeSheet(); if (!S.c || !S.sp) return null;
   const sp = S.sp, L = k => lookEn(k, sp), G = gearForPrompt(S);
-  const who = [L("age"), L("build"), LOOK_SP[sp], CLS_EN[S.c]].filter(Boolean).join(" ");
+  const who = [L("age"), L("build"), genreEn(), LOOK_SP[sp], CLS_EN[S.c]].filter(Boolean).join(" ");
   const face = [L("skin"), sp !== "dra" && L("hair") ? (L("cut") ? L("cut") + " " : "") + L("hair") : "", L("eyes"), sp !== "dra" ? L("beard") : ""].filter(Boolean).join(", ");
   const fr = [txt("allure") && "allure: " + txt("allure"), txt("visage") && "face: " + txt("visage"), txt("signe") && "distinctive detail: " + txt("signe"), txt("presence") && "bearing: " + txt("presence")].filter(Boolean);
   const notes = fr.length ? ` Player's notes (in French, follow them closely): ${fr.join(" ; ")}.` : "";
@@ -940,6 +949,7 @@ function missingList() {
   const M = [], c = curCls(), sp = curSp(), K = KIT[c];
   if (!txt("nom")) M.push(["Le nom de ton personnage", "questionnaire"]);
   if (!sp) M.push(["L'espèce", "caracteristiques"]);
+  if (!state.a.genre) M.push(["Le genre", "caracteristiques"]);
   if (!c) M.push(["La classe", "caracteristiques"]);
   if (!state.bg) M.push(["L'historique", "caracteristiques"]);
   if (LINEAGE[sp] && !state.sh.lin) M.push([LINEAGE[sp].t, "caracteristiques"]);
@@ -1478,7 +1488,7 @@ function renderChoices() {
     ps.append(el("option", {value:"", text:"— choisir —"})); Object.entries(SPECIES).forEach(([k, v]) => ps.append(el("option", {value:k, text:v.n})));
   }
   pc.value = state.sh.cls; ps.value = state.sh.sp;
-  renderPickInfo(); renderHeight(); if (typeof renderSteps === "function") renderSteps();
+  renderPickInfo(); renderGenre(); renderHeight(); if (typeof renderSteps === "function") renderSteps();
   const box = $("#choices"); box.replaceChildren();
   const c = curCls(), sp = curSp();
   if (!c) { box.append(el("p", {class:"empty", text:"Choisis d'abord une classe (étape 1), ou réponds aux questions."})); renderSheet(); renderGear(); renderSpells(); return; }
@@ -1539,7 +1549,7 @@ function buildSheet(box) {
   box.append(el("div", {class:"sheet-rib"},
     el("span", {class:"rt-band"}, el("span", {class:"rt-main", style:`font-size:${Math.min(5, 86 / Math.max(heroName().length, 1)).toFixed(2)}cqw`}, el("span", {text:heroName()}))),
     el("span", {class:"rt-sub", text:`${SPECIES[S.sp].n} · ${CLASSES[S.c].n} · niveau 1`})));
-  g.append(card("Identité", el("div", {class:"sugg-head"}, el("span", {class:"portrait-ph", text:"Portrait : ajouté par le Maître du Jeu"}), clsIcon(S.c, "cicon sm"), el("h3", {text:heroName()})), el("dl", {}, ...row("Espèce", SPECIES[S.sp].n), ...row("Classe", CLASSES[S.c].n + " 1"), ...row("Historique", state.bg ? BACKGROUNDS[state.bg].n : "—"), ...row("Taille", txt("taille") || "—"), ...row("Poids", txt("poids") || "—"), ...row("Catégorie", S.size), ...row("Vitesse", S.speed), ...row("Caractère", (Array.isArray(state.a.traits) ? state.a.traits : []).join(", ") || "—"))));
+  g.append(card("Identité", el("div", {class:"sugg-head"}, el("span", {class:"portrait-ph", text:"Portrait : ajouté par le Maître du Jeu"}), clsIcon(S.c, "cicon sm"), el("h3", {text:heroName()})), el("dl", {}, ...row("Espèce", SPECIES[S.sp].n), ...row("Genre", genreTxt() || "—"), ...row("Classe", CLASSES[S.c].n + " 1"), ...row("Historique", state.bg ? BACKGROUNDS[state.bg].n : "—"), ...row("Taille", txt("taille") || "—"), ...row("Catégorie", S.size), ...row("Vitesse", S.speed), ...row("Caractère", (Array.isArray(state.a.traits) ? state.a.traits : []).join(", ") || "—"))));
   g.append(card("Combat", el("dl", {}, ...row("CA", `${S.ac}  (${S.acN})`), ...row("PV", String(S.hp)), ...row("Initiative", sgn(S.init)), ...row("Maîtrise", "+2"))));
   const fl = (k, ...kids) => el("div", {class:"fill"}, el("span", {class:"fk", text:k}), ...kids);
   const svv = t => el("span", {class:"startv", text:t});
@@ -1778,7 +1788,7 @@ async function makePdf() {
     cell(X0, 50, 22, 18, "Niveau", ""); lab(X0 + 20, 66, "base 1", 5.4, "right");
     cell(X0 + 24, 50, hw - 24 - 54, 18, "Points d'expérience", "");
     cell(X0 + hw - 52, 50, 25, 18, "Catégorie", full ? S.size : "");
-    cell(X0 + hw - 25, 50, 25, 18, "Taille, poids", [txt("taille"), txt("poids")].filter(Boolean).join(", "));
+    cell(X0 + hw - 25, 50, 25, 18, "Genre, taille", [genreTxt(), txt("taille")].filter(Boolean).join(", "));
 
     // Colonne 1 : caractéristiques
     const yA = 74, cA = 31, hA = 28.5;

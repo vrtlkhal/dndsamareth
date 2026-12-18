@@ -708,6 +708,11 @@ dialog.info .ifoot{padding:10px 14px 14px}
 .cmp tr.off td{opacity:.45}
 @media (max-width:640px){.cmp{margin-left:0}}
 
+.seg-g{display:flex;flex-wrap:wrap;gap:8px}
+.seg-g button{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid rgba(212,175,55,.45);background:rgba(20,12,40,.55);color:var(--ink);font:600 .95rem var(--body,inherit);cursor:pointer;transition:background .15s,border-color .15s}
+.seg-g button:hover{border-color:#d4af37}
+.seg-g button[aria-checked="true"]{background:linear-gradient(180deg,#f3dc93,#cfa23f);border-color:#f1d98a;color:#1a1230}
+
 section,details.band,#quiz,#results{scroll-margin-top:84px}
 .scroll-cue{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
 .hx-link{display:inline-block;padding:8px 0}
