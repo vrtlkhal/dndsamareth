@@ -2005,23 +2005,37 @@ if ($("#quiz")) { renderQuiz(); renderResults(); renderStats(); renderChoices();
 if ($("#savoirGrid")) renderSavoir();
 })();
 
-/* ---------- Navigation : capsule (ordinateur), barre d'onglets (téléphone), chapitres ---------- */
+/* ---------- Navigation : en haut de page, puis flottante pendant le défilement seulement ---------- */
 (() => {
   const dock = document.querySelector(".dock"); if (!dock) return;
-  const root = document.documentElement, mob = matchMedia("(max-width:900px)");
-  const setH = () => { const r = dock.getBoundingClientRect(); root.style.setProperty("--dockb", Math.round(r.bottom) + "px"); root.style.setProperty("--tbh", mob.matches ? "8px" : (dock.offsetHeight + 20) + "px"); };
-  setH(); addEventListener("resize", setH); addEventListener("scroll", () => { if (!mob.matches) root.style.setProperty("--dockb", Math.round(dock.getBoundingClientRect().bottom) + "px"); }, {passive:true});
-  const btn = dock.querySelector(".dock-ch"), sh = document.getElementById("chsheet"); if (!btn || !sh) return;
-  const close = () => { sh.hidden = true; btn.setAttribute("aria-expanded", "false"); };
-  const open = () => { setH(); sh.hidden = false; btn.setAttribute("aria-expanded", "true"); const a = sh.querySelector('[aria-current="true"]') || sh.querySelector("a"); if (a) a.focus({preventScroll:true}); };
+  const slot = dock.parentElement, root = document.documentElement;
+  const btn = dock.querySelector(".dock-ch"), sh = document.getElementById("chsheet");
+  let hideT = 0;
+  const fixSlot = () => { if (!dock.classList.contains("floating")) slot.style.height = ""; else return; slot.style.height = dock.offsetHeight + "px"; };
+  const tbh = () => root.style.setProperty("--tbh", dock.classList.contains("floating") && dock.classList.contains("show") ? (dock.offsetHeight + 18) + "px" : "8px");
+  const busy = () => (sh && !sh.hidden) || dock.matches(":hover") || dock.contains(document.activeElement);
+  const hide = () => { if (busy()) { hideT = setTimeout(hide, 900); return; } dock.classList.remove("show"); tbh(); };
+  const onScroll = () => {
+    const floating = slot.getBoundingClientRect().bottom < 0;
+    if (floating && !dock.classList.contains("floating")) { slot.style.height = slot.offsetHeight + "px"; dock.classList.add("floating"); }
+    if (!floating && dock.classList.contains("floating")) { dock.classList.remove("floating", "show"); slot.style.height = ""; }
+    if (floating) { dock.classList.add("show"); clearTimeout(hideT); hideT = setTimeout(hide, 1600); }
+    tbh();
+  };
+  addEventListener("scroll", onScroll, {passive:true}); addEventListener("resize", () => { slot.style.height = ""; onScroll(); }); onScroll();
+  if (!btn || !sh) return;
+  const place = () => root.style.setProperty("--dockb", Math.round(dock.getBoundingClientRect().bottom) + "px");
+  const close = () => { sh.hidden = true; btn.setAttribute("aria-expanded", "false"); clearTimeout(hideT); if (dock.classList.contains("floating")) hideT = setTimeout(hide, 1600); };
+  const open = () => { place(); sh.hidden = false; btn.setAttribute("aria-expanded", "true"); clearTimeout(hideT); const a = sh.querySelector('[aria-current="true"]') || sh.querySelector("a"); if (a) a.focus({preventScroll:true}); };
   btn.addEventListener("click", e => { e.stopPropagation(); sh.hidden ? open() : close(); });
   document.addEventListener("click", e => { if (!sh.hidden && !sh.contains(e.target) && e.target !== btn) close(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !sh.hidden) { close(); btn.focus(); } });
+  addEventListener("scroll", () => { if (!sh.hidden) place(); }, {passive:true});
   const L = [...sh.querySelectorAll("a")], cur = btn.querySelector(".dc-cur");
   L.forEach(a => a.addEventListener("click", () => setTimeout(close, 0)));
   const secs = L.map(a => document.getElementById(a.dataset.sec)).filter(Boolean);
   const mark = id => L.forEach(a => { const on = a.dataset.sec === id; a.setAttribute("aria-current", String(on)); if (on && cur) cur.textContent = a.querySelector("span").textContent; });
-  const pick = () => { const y = (parseFloat(getComputedStyle(root).getPropertyValue("--tbh")) || 0) + 60; let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= y) c = s; }); if (c) mark(c.id); };
+  const pick = () => { let c = secs[0]; secs.forEach(s => { if (s.getBoundingClientRect().top <= 140) c = s; }); if (c) mark(c.id); };
   addEventListener("scroll", () => { clearTimeout(pick.t); pick.t = setTimeout(pick, 60); }, {passive:true});
   document.querySelectorAll("details.band").forEach(d => d.addEventListener("toggle", () => setTimeout(pick, 50)));
   pick();
