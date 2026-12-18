@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Troisième Volume — Le Personnage : contextes et création · D&amp;D Samaret</title>
+<meta name="claude:search" content="Dits et à-dires du joueur : création de personnage pour une campagne de Donjons et Dragons en famille. On lit le monde, les règles et le compendium des espèces, classes et historiques, puis on répond à un questionnaire qui propose trois héros et calcule une fiche complète à télécharger en PDF. Bandeaux dépliants or et violet, façon coffre au trésor ciselé.">
+<meta name="description" content="Le questionnaire, les trois propositions, la fiche du personnage à compléter et à envoyer au Maître du Jeu.">
+<meta name="theme-color" content="#0d0a1c">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="D&amp;D Samaret">
+<meta property="og:title" content="Troisième Volume — Le Personnage : contextes et création · D&amp;D Samaret">
+<meta property="og:description" content="Campagne familiale, Noël 2026 : le monde, les règles et la création de ton personnage, jusqu'à la fiche achevée.">
+<meta property="og:image" content="img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Le blason D&amp;D Samaret sur la carte de la région de Sam'Areth.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/site.css?v=11">
+</head>
+<body class="vol3">
+<div class="loader on" id="loader" aria-hidden="true"><img class="ld-img" src="img/chargement-2.webp" alt=""><div class="ld-txt"><span class="ld-vol">Troisième Volume</span><span class="ld-title">Le Personnage : contextes et création</span><i class="ld-bar"></i></div></div>
+<header class="topbar2">
+  <a class="tb-logo" href="index.html" aria-label="Accueil : D&amp;D Samaret"><img src="img/logo-titre.webp?v=1" width="479" height="240" alt="D&amp;D Samaret"></a>
+  <nav class="tb-vols" aria-label="Volumes"><a href="volume-1.html"><b>I</b><span class="vt">Les Règles du jeu</span><span class="vs">Règles</span></a><a href="volume-2.html"><b>II</b><span class="vt">Le monde</span><span class="vs">Monde</span></a><a href="volume-3.html" aria-current="page"><b>III</b><span class="vt">Le Personnage</span><span class="vs">Personnage</span></a></nav>
+  <nav class="tb-ch" aria-label="Chapitres de ce volume"><a href="#questionnaire" data-sec="questionnaire"><i>VI</i>Les questions</a><a href="#resultats" data-sec="resultats"><i>VII</i>Les propositions</a><a href="#caracteristiques" data-sec="caracteristiques"><i>VIII</i>Compléter la fiche</a><a href="#envoyer" data-sec="envoyer"><i>IX</i>La fiche et l'envoi</a></nav>
+</header>
+<main class="v3">
+<div class="volume wrap" id="volume-3"><span class="vol-num">Troisième Volume</span><h2 class="vol-title">Le Personnage : contextes et création</h2><p class="vol-sub">Chapitres VI à IX : de la première question à la fiche achevée.</p></div>
+<section id="questionnaire">
+  <div class="wrap">
+    <details class="band" name="sections">
+      <summary class="band-head"><img src="img/menu/questionnaire.webp?v=3" width="84" height="84" alt="" loading="lazy"><h2>Les questions</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="band-body">
+    <img class="ch-banner" src="img/v2/b-auberge.webp?v=1" width="1108" height="156" alt="Une table d'auberge à la chandelle, un parchemin vierge, un dé et une plume." loading="lazy">
+    <p class="intro">Il n'y a pas de bonne réponse, seulement la tienne : réponds comme ton personnage le ferait, ou comme tu aimerais qu'il le fasse. Tes réponses restent sur cet appareil, même si tu fermes la page.</p>
+    <div class="panel" id="quiz" aria-live="polite"></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="resultats">
+  <div class="wrap">
+    <details class="band" name="sections">
+      <summary class="band-head"><img src="img/menu/resultats.webp?v=3" width="84" height="84" alt="" loading="lazy"><h2>Ce que révèlent les Chroniques</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="band-body">
+    <img class="ch-banner" src="img/v2/b-grimoire.webp?v=1" width="1108" height="156" alt="Un grimoire ouvert d'où s'élèvent trois silhouettes d'aventuriers." loading="lazy">
+    <p class="intro">Trois personnages se dégagent de tes réponses. Ce sont des propositions, pas des obligations.</p>
+    <div id="results"><p class="empty">Réponds d'abord aux questions.</p></div>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="caracteristiques">
+  <div class="wrap">
+    <details class="band" name="sections">
+      <summary class="band-head"><img src="img/menu/fiche.webp?v=3" width="84" height="84" alt="" loading="lazy"><h2>Compléter la fiche</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="band-body">
+    <p class="intro">Sept étapes, dans l'ordre. La fiche se calcule d'elle-même et s'affiche plus bas. Tout reste modifiable jusqu'à l'envoi.</p>
+    <nav class="steps" id="steps" aria-label="Étapes de la fiche"></nav>
+    <div class="panel" style="margin-bottom:20px" id="st-1">
+      <h3>1. Tes choix</h3>
+      <p class="stepintro"><b>Ce que tu choisis ici :</b> ton espèce, ta classe et ton historique. <b>Ce que ça change en jeu :</b> presque tout, tes capacités, tes sorts, ce que tu sais faire. Le « ? » montre la fiche complète de l'option.</p>
+      <div class="bonusrow"><label for="pickSp">Espèce :</label><select id="pickSp"></select><span id="qSp"></span></div>
+      <p class="pickline" id="lnSp"></p>
+      <div class="bonusrow"><label for="pickCls">Classe :</label><select id="pickCls"></select><span id="qCls"></span></div>
+      <p class="pickline" id="lnCls"></p>
+      <div class="bonusrow"><label for="bgPick">Historique :</label><select id="bgPick"></select><span id="qBg"></span></div>
+      <p class="pickline" id="lnBg"></p>
+      <div id="linTool"></div>
+      <div id="heightBox"></div>
+    </div>
+    <h3 class="subhead" id="st-2">2. Les caractéristiques</h3>
+    <p class="stepintro"><b>Ce que tu choisis ici :</b> la force de ton personnage dans six domaines. <b>Ce que ça change en jeu :</b> chaque caractéristique donne un modificateur ajouté à tes jets de d20.</p>
+    <p class="intro">Achat de points : tout commence à 8, tu disposes de 27 points, et aucun score ne dépasse 15 avant le bonus de l'historique.</p>
+    <div class="panel">
+      <p class="row" style="justify-content:space-between"><span>Points restants : <span class="pool" id="pool">27</span> / 27</span><button class="btn ghost" id="resetStats" type="button">Réinitialiser</button></p>
+      <div id="bonusBox"></div>
+      <div class="stats" id="stats"></div>
+      <span id="bgName" hidden></span>
+      <p id="statWarn" class="warn" role="status"></p>
+    </div>
+    <h3 class="subhead ic-head" id="st-3"><img class="v2i hd" src="img/v2/competences.webp?v=1" width="128" height="128" alt="" aria-hidden="true">3. Compétences et botte d'arme</h3>
+    <p class="stepintro"><b>Ce que tu choisis ici :</b> ce que ton personnage sait bien faire. <b>Ce que ça change en jeu :</b> +2 aux jets de ces compétences.</p>
+    <div class="panel" id="choices"></div>
+    <h3 class="subhead ic-head" id="st-4"><img class="v2i hd" src="img/v2/sorts.webp?v=1" width="128" height="128" alt="" aria-hidden="true">4. Les sorts</h3>
+    <p class="stepintro"><b>Ce que tu choisis ici :</b> les sorts que tu connais, si ta classe en lance. <b>Ce que ça change en jeu :</b> ce que tu peux faire de magique à la table.</p>
+    <div class="panel" id="spells"></div>
+    <h3 class="subhead ic-head" id="st-5"><img class="v2i hd" src="img/v2/histoire.webp?v=1" width="128" height="128" alt="" aria-hidden="true">5. Son passé</h3>
+    <p class="stepintro"><b>Facultatif.</b> Quelques lignes suffisent ; le Maître du Jeu s'en servira pour le tisser dans l'histoire.</p>
+    <div class="panel">
+      <p>D'où vient-il, qu'a-t-il vécu, qu'est-ce qui l'a jeté sur les routes ?</p>
+      <textarea id="inPasse" aria-label="Son passé" placeholder="Né dans les caves d'une brasserie de Gullykin, il a appris très tôt que…"></textarea>
+    </div>
+    <h3 class="subhead ic-head" id="st-6"><img class="v2i hd" src="img/v2/apparence.webp?v=1" width="128" height="128" alt="" aria-hidden="true">6. Son apparence</h3>
+    <div class="panel">
+      <p>De quoi a-t-il l'air ? Ces choix ne changent rien aux règles. À la fin, le site produit le texte qui servira à faire peindre son visage et son portrait en pied.</p>
+      <div class="look" id="look"></div>
+    </div>
+    <h3 class="subhead ic-head" id="st-7"><img class="v2i hd" src="img/v2/style.webp?v=1" width="128" height="128" alt="" aria-hidden="true">7. L'équipement</h3>
+    <p class="stepintro"><b>Ce que tu choisis ici :</b> tes armes, ton armure et ton sac, avec 150 po. <b>Ce que ça change en jeu :</b> tes attaques, ta CA, et l'or qui te reste en poche.</p>
+    <div class="panel" id="gear"></div>
+    <h3 class="subhead">Aperçu de la fiche</h3>
+    <div id="sheet" class="sheet-out"></div>
+    <p class="row" style="margin-top:20px"><a class="btn" href="#envoyer">Voir la fiche complète</a></p>
+      </div>
+    </details>
+  </div>
+</section>
+
+<section id="envoyer">
+  <div class="wrap">
+    <details class="band" name="sections">
+      <summary class="band-head"><img src="img/menu/envoyer.webp?v=3" width="84" height="84" alt="" loading="lazy"><h2>La fiche du personnage</h2><span class="chev" aria-hidden="true"></span></summary>
+      <div class="band-body">
+    <img class="ch-banner" src="img/v2/b-fiche.webp?v=1" width="1108" height="156" alt="Une fiche de personnage scellée, entourée des affaires du héros." loading="lazy">
+    <p class="intro">Ton personnage, de la tête aux bottes. Relis-le, puis télécharge ton cahier (PDF) et tes prompts visuels (fichier texte), et envoie les deux au Maître du Jeu. C'est lui qui ajoutera les portraits et imprimera le cahier.</p>
+    <div class="giftbox"><b>Un objet rien qu'à toi. </b>Une fois tout envoyé, le Maître du Jeu remettra à ton personnage un objet qui n'appartient qu'à lui, en plus de ton équipement.</div>
+    <div id="sheetFinal" class="sheet-out"></div>
+    <div class="panel" style="margin-top:20px">
+      <div id="pdfCheck" role="status"></div>
+      <div class="row" style="margin-bottom:14px">
+        <button class="btn" id="btnPdf" type="button">Télécharger le cahier (PDF)</button>
+        <button class="btn ghost" id="btnShare" type="button">Partager le texte</button>
+        <a class="btn ghost" id="btnWa" href="#" target="_blank" rel="noopener">WhatsApp</a>
+        <a class="btn ghost" id="btnMail" href="#">E-mail</a>
+        <button class="btn ghost" id="btnCopy" type="button">Copier</button>
+        <button class="btn ghost" id="btnDl" type="button">Télécharger</button>
+      </div>
+      <details class="sub"><summary>Voir la version texte</summary><pre class="summary" id="summary"></pre></details>
+    </div>
+    <div class="panel" style="margin-top:20px">
+      <h3>Pour le Maître du Jeu : faire peindre ton personnage</h3>
+      <p>Deux descriptions prêtes pour un générateur d'images, tirées de ton apparence et de ton équipement. Elles ne figurent pas dans le cahier : télécharge-les en fichier texte et envoie-les au Maître du Jeu avec ton cahier.</p>
+      <div id="prompts"></div>
+    </div>
+      </div>
+    </details>
+  </div>
+</section>
+<div class="wrap vol-nav"><a class="btn ghost" href="volume-2.html">← Deuxième Volume</a><a class="btn ghost" href="index.html">Accueil</a></div>
+</main>
+<footer class="wrap">
+  <p>Campagne familiale · Noël 2026 · Règles de base : D&amp;D 2024 (SRD 5.2, CC-BY-4.0, Wizards of the Coast) · Textes de référence : <a href="https://www.aidedd.org/regles-24/" target="_blank" rel="noopener">AideDD</a>.</p>
+  <p><button class="btn ghost" id="btnWipe" type="button">Tout effacer et recommencer</button></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="js/site.js?v=29"></script>
+</body>
+</html>
