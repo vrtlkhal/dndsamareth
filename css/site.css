@@ -699,6 +699,15 @@ dialog.info .ifoot{padding:10px 14px 14px}
 @keyframes pickpulse{0%{transform:scale(1)}35%{transform:scale(1.025)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.opt.pick.just{animation:none}}
 
+.cmp{margin:-4px 0 10px 66px;font-size:.92rem}
+.cmp summary{cursor:pointer;color:var(--gold-soft);font-weight:600;min-height:36px;display:flex;align-items:center}
+.cmp-w{overflow-x:auto;border:1px solid rgba(212,175,55,.3);border-radius:10px;margin-top:6px}
+.cmp table{width:100%;border-collapse:collapse;min-width:520px}
+.cmp th,.cmp td{padding:7px 10px;text-align:left;border-bottom:1px solid rgba(201,168,239,.15);vertical-align:top}
+.cmp th{font:600 .74rem var(--display);text-transform:uppercase;letter-spacing:.04em;color:var(--amethyst-soft);background:rgba(20,12,40,.7)}
+.cmp tr.off td{opacity:.45}
+@media (max-width:640px){.cmp{margin-left:0}}
+
 section,details.band,#quiz,#results{scroll-margin-top:84px}
 .scroll-cue{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
 .hx-link{display:inline-block;padding:8px 0}
