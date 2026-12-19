@@ -879,7 +879,7 @@ function renderPrompts() {
 }
 /* ---------- Images du personnage (déposées par le joueur, gardées sur l'appareil) ---------- */
 const IMGK = {face:"forge-img-face", body:"forge-img-body"};
-const imgGet = k => "";
+const imgGet = k => (window.__MJ_IMG && window.__MJ_IMG[k]) || "";
 function cutBackground(ctx, w, h) {
   const d = ctx.getImageData(0, 0, w, h), p = d.data, at = (x, y) => (y * w + x) * 4;
   const cs = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1]].map(([x, y]) => p.slice(at(x, y), at(x, y) + 3));
