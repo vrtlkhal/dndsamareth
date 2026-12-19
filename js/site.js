@@ -237,7 +237,7 @@ function renderQuiz() {
   if (!qOn(state.i)) state.i = Math.min(qStep(state.i, 1), Q.length - 1);
   const i = state.i, q = Q[i], n = Q.length;
   box.append(
-    el("div", {class:"qmeta"}, el("span", {class:"qtheme"}, THEME_IC[q.p] ? v2(THEME_IC[q.p], "v2i qt") : null, q.p), el("span", {text:`${i + 1} / ${n}`})),
+    el("div", {class:"qmeta"}, el("span", {class:"qtheme"}, THEME_IC[q.p] ? v2(THEME_IC[q.p], "v2i qt") : null, q.p), (() => { const sel = el("select", {class:"qjump", "aria-label":"Aller à une question"}); Q.forEach((qq, k) => { if (!qOn(k)) return; const done = Array.isArray(state.a[qq.id]) ? state.a[qq.id].length : (state.a[qq.id] != null && state.a[qq.id] !== ""); const o = el("option", {value:String(k), text:`${k + 1} / ${n}${done ? " ✓" : ""}`}); if (k === i) o.selected = true; sel.append(o); }); sel.addEventListener("change", () => { clearTimeout(renderQuiz.adv); state.i = +sel.value; save(); renderQuiz(); }); return sel; })()),
     el("div", {class:"progress", role:"progressbar", "aria-valuemin":"0", "aria-valuemax":String(n), "aria-valuenow":String(i + 1)}, el("i", {style:`width:${(i + 1) / n * 100}%`})),
     el("p", {class:"qtitle", id:"qt", text:q.q})
   );
@@ -292,6 +292,7 @@ function renderQuiz() {
   renderQuiz.ready = true;
 }
 
+on("#btnRevQ", "click", () => { clearTimeout(renderQuiz.adv); state.i = 0; save(); renderQuiz(); openSection("questionnaire"); });
 function finish() {
   renderResults(); refreshSummary();
   openSection("resultats");
@@ -361,8 +362,21 @@ function bgCard(k, pct, rank) {
 }
 
 /* ---------- Portrait ---------- */
-const txt = id => { const v = state.a[id]; if (typeof v === "string") return v.trim(); if (typeof v === "number") { const q = Q.find(x => x.id === id); if (q && q.trope && q.o[v] && q.o[v][0] && !/^Autre chose/.test(q.o[v][0])) return q.o[v][0]; } return ""; };
+const txt = id => { const v = state.a[id]; if (typeof v === "string") return v.trim(); if (typeof v === "number") { const q = Q.find(x => x.id === id); if (q && q.trope && q.o[v] && q.o[v][0] && !/^Autre chose/.test(q.o[v][0])) return gtx(q.o[v][0]); } return ""; };
 const pick = id => { const q = Q.find(x => x.id === id), v = state.a[id]; return q && v != null && q.o[v] ? q.o[v] : null; };
+/* ---------- Accord en genre (Féminin) ---------- */
+const FEM_W = {Halfelin:"Halfeline",Humain:"Humaine",Nain:"Naine",Tieffelin:"Tieffeline",
+  Ensorceleur:"Ensorceleuse",Guerrier:"Guerrière",Magicien:"Magicienne",Moine:"Moniale",Paladin:"Paladine","Rôdeur":"Rôdeuse",Roublard:"Roublarde",
+  Artisan:"Artisane",Charlatan:"Charlatane",Criminel:"Criminelle",Fermier:"Fermière",Marchand:"Marchande",Soldat:"Soldate",Voyageur:"Voyageuse",
+  courageux:"courageuse",prudent:"prudente",curieux:"curieuse",rieur:"rieuse",loyal:"loyale",ambitieux:"ambitieuse",rancunier:"rancunière",
+  "généreux":"généreuse",impulsif:"impulsive","rusé":"rusée",fier:"fière",bienveillant:"bienveillante",bavard:"bavarde","méfiant":"méfiante"};
+const isFem = () => state.a.genre === "f";
+const gw = w => isFem() && FEM_W[w] ? FEM_W[w] : w;
+const spNm = k => k && SPECIES[k] ? gw(SPECIES[k].n) : "", clNm = k => k && CLASSES[k] ? gw(CLASSES[k].n) : "", bgNm = k => k && BACKGROUNDS[k] ? gw(BACKGROUNDS[k].n) : "";
+const trList = () => (Array.isArray(state.a.traits) ? state.a.traits : []).map(gw);
+const gtx = t => !isFem() || !t ? t : t.replace(/\bIl\b/g, "Elle").replace(/\bil\b/g, "elle").replace(/\bOn le dit\b/g, "On la dit")
+  .replace(/\ble mènera\b/g, "la mènera").replace(/\ble prend\b/g, "la prend").replace(/\ble fait fuir\b/g, "la fait fuir").replace(/derrière lui\b/g, "derrière elle")
+  .replace(/\bforcé(?![\wà-ÿ])/g, "forcée").replace(/\bTrop fier\b/g, "Trop fière").replace(/\bcelui\b/g, "celle").replace(/\brecherché(?![\wà-ÿ])/g, "recherchée");
 function heroName() {
   const n = txt("nom"); if (!n) return "Ton personnage";
   const parts = n.split(/\s+[—–-]\s+/);
@@ -373,18 +387,18 @@ function portrait() {
   const who = [];
   if (answeredCount() >= 5) {
     const g = suggestions()[state.choice != null ? state.choice : 0], lab = state.choice != null ? "retenu" : "pressenti";
-    who.push(`Peuple ${lab} : ${SPECIES[g.sp].n}`);
-    who.push(`Vocation ${state.choice != null ? "retenue" : "pressentie"} : ${CLASSES[g.c].n}`);
-    who.push(`Passé ${lab} : ${BACKGROUNDS[g.bg].n}`);
+    who.push(`Peuple ${lab} : ${spNm(g.sp)}`);
+    who.push(`Vocation ${state.choice != null ? "retenue" : "pressentie"} : ${clNm(g.c)}`);
+    who.push(`Passé ${lab} : ${bgNm(g.bg)}`);
   }
   if (who.length) sec.push(["Qui est " + H, who]);
   const car = [];
-  const tr = Array.isArray(state.a.traits) ? state.a.traits : [];
+  const tr = trList();
   if (tr.length) car.push("En trois mots : " + tr.join(", ") + ".");
   ["source", "porte", "fort", "tombe", "lois"].forEach(id => { const o = pick(id); if (o && o[2]) car.push(o[2]); });
   if (txt("ideal")) car.push("Son idéal : " + txt("ideal"));
   if (txt("defaut")) car.push("Son défaut : " + txt("defaut"));
-  if (car.length) sec.push(["Caractère", car]);
+  if (car.length) sec.push(["Caractère", car.map(gtx)]);
   const hist = [];
   if (txt("passe")) hist.push("Passé : " + txt("passe"));
   if (txt("origine")) hist.push("Origine : " + txt("origine"));
@@ -392,7 +406,7 @@ function portrait() {
   if (txt("dette")) hist.push("Dette : " + txt("dette"));
   if (txt("quete")) hist.push("Quête : " + txt("quete"));
   if (txt("libre")) hist.push("Précisions : " + txt("libre"));
-  if (hist.length) sec.push(["Histoire", hist]);
+  if (hist.length) sec.push(["Histoire", hist.map(gtx)]);
   const inn = [], ao = pick("auberge");
   if (ao) inn.push(`${H} ${ao[2]}.`);
   if (txt("auberge_detail")) inn.push(txt("auberge_detail"));
@@ -400,7 +414,7 @@ function portrait() {
   if (de || mo) inn.push(`${H}${de ? " " + de[2] : ""}${mo ? (de ? ", pour " : " part pour ") + mo[2] : ""}.`);
   if (txt("but_detail")) inn.push(txt("but_detail"));
   if (txt("but_lieu")) inn.push("Le lieu, sur la route : " + txt("but_lieu"));
-  if (inn.length) sec.push(["Ce soir, à la Herse", inn]);
+  if (inn.length) sec.push(["Ce soir, à la Herse", inn.map(gtx)]);
   const vis = [];
   if (genreTxt()) vis.push("Genre : " + genreTxt());
   if (txt("taille") || txt("poids")) vis.push("Gabarit : " + [txt("taille"), txt("poids")].filter(Boolean).join(", "));
@@ -1005,7 +1019,7 @@ function buildSummary() {
   if (S.c && S.sp) {
     L.push("");
     L.push("FICHE");
-    L.push(`${SPECIES[S.sp].n}${S.lin ? " (" + S.lin + ")" : ""} · ${CLASSES[S.c].n} 1 · ${state.bg ? BACKGROUNDS[state.bg].n : "historique ?"}`);
+    L.push(`${spNm(S.sp)}${S.lin ? " (" + S.lin + ")" : ""} · ${clNm(S.c)} 1 · ${state.bg ? bgNm(state.bg) : "historique ?"}`);
     L.push("Outil : " + S.tool);
     L.push(`CA ${S.ac} · PV ${S.hp} · Initiative ${sgn(S.init)} · Vitesse ${S.speed}`);
     L.push("Compétences maîtrisées : " + (S.skills.filter(x => x.p).map(x => `${x.n} ${sgn(x.m)}${x.e ? " (expertise)" : ""}`).join(", ") || "—"));
@@ -1520,8 +1534,8 @@ function buildSheet(box) {
   const g = el("div", {class:"grid"});
   box.append(el("div", {class:"sheet-rib"},
     el("span", {class:"rt-band"}, el("span", {class:"rt-main", style:`font-size:${Math.min(5, 86 / Math.max(heroName().length, 1)).toFixed(2)}cqw`}, el("span", {text:heroName()}))),
-    el("span", {class:"rt-sub", text:`${SPECIES[S.sp].n} · ${CLASSES[S.c].n} · niveau 1`})));
-  g.append(card("Identité", el("div", {class:"sugg-head"}, el("span", {class:"portrait-ph", text:"Portrait : ajouté par le Maître du Jeu"}), clsIcon(S.c, "cicon sm"), el("h3", {text:heroName()})), el("dl", {}, ...row("Espèce", SPECIES[S.sp].n), ...row("Genre", genreTxt() || "—"), ...row("Classe", CLASSES[S.c].n + " 1"), ...row("Historique", state.bg ? BACKGROUNDS[state.bg].n : "—"), ...row("Taille", txt("taille") || "—"), ...row("Catégorie", S.size), ...row("Vitesse", S.speed), ...row("Caractère", (Array.isArray(state.a.traits) ? state.a.traits : []).join(", ") || "—"))));
+    el("span", {class:"rt-sub", text:`${spNm(S.sp)} · ${clNm(S.c)} · niveau 1`})));
+  g.append(card("Identité", el("div", {class:"sugg-head"}, el("span", {class:"portrait-ph", text:"Portrait : ajouté par le Maître du Jeu"}), clsIcon(S.c, "cicon sm"), el("h3", {text:heroName()})), el("dl", {}, ...row("Espèce", spNm(S.sp)), ...row("Genre", genreTxt() || "—"), ...row("Classe", clNm(S.c) + " 1"), ...row("Historique", state.bg ? bgNm(state.bg) : "—"), ...row("Taille", txt("taille") || "—"), ...row("Catégorie", S.size), ...row("Vitesse", S.speed), ...row("Caractère", trList().join(", ") || "—"))));
   g.append(card("Combat", el("dl", {}, ...row("CA", `${S.ac}  (${S.acN})`), ...row("PV", String(S.hp)), ...row("Initiative", sgn(S.init)), ...row("Maîtrise", "+2"))));
   const fl = (k, ...kids) => el("div", {class:"fill"}, el("span", {class:"fk", text:k}), ...kids);
   const svv = t => el("span", {class:"startv", text:t});
@@ -1532,7 +1546,7 @@ function buildSheet(box) {
     fl("Inspiration héroïque", svv(S.sp === "hum" ? "oui (Ingénieux)" : "non")),
     fl("Jets contre la mort", svv("0 réussite, 0 échec")),
     ...(S.spell && S.spell.sl ? [fl("Emplacements de niv. 1", svv(`${S.spell.sl} sur ${S.spell.sl}`))] : []),
-    fl("Or", el("span", {class:"fh", text:`départ : ${S.purse != null ? S.purse : "—"} po`})))));
+    fl("Or", el("span", {class:"fh", text:`reste après achats : ${S.purse != null ? S.purse : "—"} po`})))));
   const ab = el("ul", {class:"plain cols"}); S.abil.forEach((a, i) => ab.append(el("li", {class:"abl"}, v2(ABIL_IC[i], "v2i ab"), `${a.n} ${a.v} (${mod(a.v)})`)));
   g.append(card("Caractéristiques", ab));
   const at = el("ul"); S.attacks.forEach(a => at.append(el("li", {text:a.b === "—" ? `${a.n} : ${a.d}` : `${a.n} : ${a.b} au toucher, ${a.d}${a.ma ? " (botte d'arme)" : ""}`})));
@@ -1655,7 +1669,7 @@ async function makePdf() {
       font(F.deco, "normal", 30, GOLDS); const nl = doc.splitTextToSize(C(heroName()), CW).slice(0, 2); nl.forEach((l, i) => doc.text(l, W / 2, yName - (nl.length - 1 - i) * 12, {align:"center"}));
       let yc = H - 30;
       if (player) { font(F.body, "italic", 13, AME); doc.text(C("Joué par " + player), W / 2, yc, {align:"center"}); }
-      const line = [S.sp ? SPECIES[S.sp].n : "", S.c ? CLASSES[S.c].n : "", bg0 ? BACKGROUNDS[bg0].n : ""].filter(Boolean).join("  ·  ");
+      const line = [spNm(S.sp), clNm(S.c), bgNm(bg0)].filter(Boolean).join("  ·  ");
       if (line) { font(F.rub, "normal", 10.5, GOLD); ctext(C(line), W / 2, yc + 8, .6); }
     }
 
@@ -1682,9 +1696,9 @@ async function makePdf() {
 
     const bref = () => {
       const H0 = heroName(), lw = (a, b) => a ? a.charAt(0).toLowerCase() + a.slice(1) : b, P = [];
-      const who = [S.sp ? SPECIES[S.sp].n.toLowerCase() : "", S.c ? CLASSES[S.c].n.toLowerCase() : ""].filter(Boolean).join(" ");
-      P.push(H0 + (who ? ", " + who : "") + (bg0 ? ", " + BACKGROUNDS[bg0].n.toLowerCase() + " avant l'aventure" : "") + ".");
-      if (tr0.length) P.push("On le dit " + tr0.join(", ") + ".");
+      const who = [spNm(S.sp).toLowerCase(), clNm(S.c).toLowerCase()].filter(Boolean).join(" ");
+      P.push(H0 + (who ? ", " + who : "") + (bg0 ? ", " + bgNm(bg0).toLowerCase() + " avant l'aventure" : "") + ".");
+      if (tr0.length) P.push("On le dit " + tr0.map(gw).join(", ") + ".");
       const src = pick("source"); if (src && src[2]) P.push(src[2]);
       const mi = pick("milieu"); if (mi) P.push("Il a grandi " + lw(mi[0]).replace(/\.$/, "") + ".");
       const me = pick("metier"); if (me) P.push("Avant l'aventure : " + lw(me[0]).replace(/\.$/, "") + ".");
@@ -1698,14 +1712,14 @@ async function makePdf() {
       if (de || mo) P.push("Il" + (de ? " " + de[2] : "") + (mo ? (de ? ", pour " : " part pour ") + mo[2] : "") + ".");
       const st = full ? `CA ${S.ac} · PV ${S.hp} · initiative ${sgn(S.init)} · meilleure caractéristique : ${S.abil.slice().sort((a, b) => b.v - a.v)[0].n} ${S.abil.slice().sort((a, b) => b.v - a.v)[0].v}` : "";
       let t = P.join(" ");
-      if (state.a.genre === "f") t = t.replace(/\bIl\b/g, "Elle").replace(/\bil\b/g, "elle").replace(/On le dit/g, "On la dit");
+      t = gtx(t);
       return {t, st};
     };
     /* ---------- Page « Qui est… » : le récapitulatif, juste après le sommaire ---------- */
     { const yKeep = y, B = bref(); doc.setPage(RECAP); y = M + 16;
       font(F.deco, "normal", 21, GOLDS); doc.splitTextToSize(C("Qui est " + heroName() + " ?"), CW).forEach(l => { doc.text(l, W / 2, y, {align:"center"}); y += 9; });
       y -= 3; sepAt(y, 70); y += 14;
-      const idl = [S.sp ? SPECIES[S.sp].n : "", genreTxt(), S.c ? CLASSES[S.c].n + ", niveau 1" : "", state.bg ? BACKGROUNDS[state.bg].n : "", txt("taille")].filter(Boolean).join("  ·  ");
+      const idl = [spNm(S.sp), genreTxt(), S.c ? clNm(S.c) + ", niveau 1" : "", bgNm(state.bg), txt("taille")].filter(Boolean).join("  ·  ");
       if (idl) { font(F.rub, "normal", 10.5, GOLD); doc.splitTextToSize(C(idl), CW).forEach(l => { doc.text(l, W / 2, y, {align:"center"}); y += 6; }); y += 6; }
       font(F.body, "normal", 12.5, INK); doc.splitTextToSize(C(B.t), CW).forEach(l => { if (y < H - M - 30) { doc.text(l, M, y); y += 6.4; } });
       if (B.st) { y += 6; font(F.body, "italic", 10.5, MUT); doc.splitTextToSize(C(B.st), CW).forEach(l => { doc.text(l, M, y); y += 5.2; }); }
@@ -1757,7 +1771,7 @@ async function makePdf() {
     const rules = (x, yy, w, h, step = 6) => { doc.setDrawColor(...RUL); doc.setLineWidth(.2); for (let ly = yy + step; ly < yy + h - 1; ly += step) doc.line(x + 2, ly, x + w - 2, ly); };
     const csq = (x, yy, s = 3.4) => { doc.setDrawColor(...VIO); doc.setLineWidth(.3); doc.setFillColor(255, 255, 255); doc.rect(x, yy, s, s, "FD"); };
     const cci = (x, yy, r = 1.7) => { doc.setDrawColor(...VIO); doc.setLineWidth(.3); doc.setFillColor(255, 255, 255); doc.circle(x, yy, r, "FD"); };
-    const clsN = S.c ? CLASSES[S.c].n : "", spN = S.sp ? SPECIES[S.sp].n : "", bgN = bg0 ? BACKGROUNDS[bg0].n : "";
+    const clsN = clNm(S.c), spN = spNm(S.sp), bgN = bgNm(bg0);
 
     /* ---------- Page 1 : la fiche ---------- */
     sheetPage(); const FP = doc.getNumberOfPages(); SEC.push(["fiche", "La fiche du personnage", FP]);
@@ -1833,7 +1847,7 @@ async function makePdf() {
     if (full) items.push("Objet personnel (remis par le Maître du Jeu) :");
     for (let r = 0, yy = 30.5; yy < 14 + hEq - 3; r++, yy += 6) { doc.setDrawColor(...RUL); doc.line(xR + 2, yy + 1.4, xR + wR - 2, yy + 1.4); if (items[r]) val(xR + 3, yy, items[r], fit(items[r], wR - 32, 8.6)); }
     doc.setDrawColor(...RUL); doc.line(xR + wR - 28, 26, xR + wR - 28, 14 + hEq - 2); doc.line(xR + wR - 16, 26, xR + wR - 16, 14 + hEq - 2);
-    const yBo = 14 + hEq + 3; pan(xR, yBo, wR, 34, "Bourse"); lab(xR + 3, yBo + 10, full && S.purse != null ? `Départ : ${S.purse} po` : "Pièces d'or", 6.4); doc.setDrawColor(...RUL); doc.roundedRect(xR + 3, yBo + 12, wR - 6, 19.5, 1.2, 1.2);
+    const yBo = 14 + hEq + 3; pan(xR, yBo, wR, 34, "Bourse"); lab(xR + 3, yBo + 10, full && S.purse != null ? `Reste après achats : ${S.purse} po (sur 150)` : "Pièces d'or", 6.4); doc.setDrawColor(...RUL); doc.roundedRect(xR + 3, yBo + 12, wR - 6, 19.5, 1.2, 1.2);
     for (let k = 1; k < 4; k++) doc.line(xR + 5, yBo + 12 + k * 4.9, xR + wR - 5, yBo + 12 + k * 4.9);
     const yHa = yBo + 37; pan(xR, yHa, wR, 283 - yHa, "Objets harmonisés (3 au plus)");
     for (let j = 0; j < 3; j++) { const yy = yHa + 13 + j * ((283 - yHa - 14) / 3); cci(xR + 5, yy - 1.3, 1.6); doc.setDrawColor(...RUL); doc.line(xR + 9, yy, xR + wR - 3, yy); doc.line(xR + 9, yy + 6, xR + wR - 3, yy + 6); }
