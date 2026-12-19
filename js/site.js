@@ -108,7 +108,7 @@ const Q = [
     ["Derrière : je frappe de loin",{rod:2,mag:1,ens:1,occ:1,gue:1}],
     ["Au milieu : je soigne et je soutiens",{clr:2,brd:2,dru:2,pal:1}],
     ["Dans l'ombre, là où on ne m'attend pas",{rou:2,moi:1,occ:1,rod:1}]]},
-  {p:"L'origine",id:"peuple",type:"c",q:"De quel peuple est-il issu ?",h:"En 2024, l'espèce donne des capacités (vision dans le noir, souffle, chance…) ; les bonus aux caractéristiques viennent de l'historique.",o:[
+  {p:"L'origine",id:"peuple",type:"c",q:"De quel peuple est-il issu ?",h:"L'espèce donne des capacités (vision dans le noir, souffle, chance…) ; les bonus aux caractéristiques viennent de l'historique.",o:[
     ["Un peuple ancien et gracieux",{elf:2}],
     ["Petit et malin",{gno:2,hal:2}],
     ["Robuste et têtu, sous la montagne",{nai:2}],
@@ -325,7 +325,7 @@ function classCard(k, pct, rank) {
     pct != null ? el("span", {class:"match", text:pct + " %"}) : null,
     el("div", {class:"chead"}, clsIcon(k), el("div", {}, el("div", {class:"tag", text:"Classe"}), el("h3", {text:c.n}))),
     el("p", {text:c.d}),
-    el("dl", {}, el("dt", {text:"Caract."}), el("dd", {text:c.c}), el("dt", {text:"Dé de vie"}), el("dd", {text:"d" + c.dv + " (moyenne " + (c.dv / 2 + 1) + ")"})),
+    el("dl", {}, el("dt", {text:"Caract."}), el("dd", {text:c.c}), el("dt", {text:"Dé de vie"}), el("dd", {text:"d" + c.dv})),
     el("div", {class:"tag", text:"Dès le début"}), ul,
     el("details", {class:"sub"}, el("summary", {text:"Sous-classes (niveau 3)"}), sub),
     el("div", {class:"links"}, el("a", {href:CL + c.u, target:"_blank", rel:"noopener", text:"Pour en savoir plus (facultatif) : AideDD →"}))
@@ -688,7 +688,7 @@ function infoBtn(kind, k, label) {
 
 /* ---------- Compendium ---------- */
 const COMP_INTRO = {
-  especes:["Ce qu'est une espèce", "Ton espèce, c'est ton peuple : ce que ton corps sait faire de naissance.", ["Elle fixe ta taille (Petite ou Moyenne) et ta vitesse.", "Elle te donne des traits : vision dans le noir, résistance à un type de dégâts, sorts innés, souffle, chance…", "Elle donne ta langue en plus du commun (règle de la table).", "Depuis 2024, elle ne change plus tes caractéristiques : c'est l'historique qui le fait."]],
+  especes:["Ce qu'est une espèce", "Ton espèce, c'est ton peuple : ce que ton corps sait faire de naissance.", ["Elle fixe ta taille (Petite ou Moyenne) et ta vitesse.", "Elle te donne des traits : vision dans le noir, résistance à un type de dégâts, sorts innés, souffle, chance…", "Elle donne ta langue en plus du commun (règle de la table).", "Elle ne change pas tes caractéristiques : c'est l'historique qui le fait."]],
   classes:["Ce qu'est une classe", "Ta classe, c'est ton métier d'aventurier : ce que tu fais en combat et hors combat. C'est le choix qui pèse le plus sur ta façon de jouer.", ["Elle fixe tes points de vie, les armes et armures que tu sais manier, et tes jets de sauvegarde maîtrisés.", "Elle donne tes compétences (à choisir dans sa liste) et tes capacités, dont les sorts pour les lanceurs.", "Sa caractéristique principale est celle où placer ton meilleur score."]],
   historiques:["Ce qu'est un historique", "Ton historique, c'est ce que tu faisais avant l'aventure. C'est souvent lui, plus que l'espèce, qui façonne la personnalité de ton personnage.", ["Il donne +2 et +1 (ou +1, +1 et +1) à trois caractéristiques.", "Il donne un don d'origine, deux compétences et un outil.", "Il raconte d'où tu viens : le Maître du Jeu s'en servira dans l'histoire."]]};
 function renderComp(tab) {
@@ -830,7 +830,7 @@ function gearForPrompt(S) {
     const GEN = {"g-cuir":"plain brown leather gloves", "g-fourr":"fur-lined fingerless mittens", "g-maille":"mail gauntlets", "g-cav":"long leather riding gloves", "g-nage":"dark leather gloves with faint wave-like engravings"};
     const BEN = {"b-elf":"soft elven boots of supple grey-green leather", "b-gel":"fur-lined boots with frost-white trim", "b-sept":"tall riding boots with silver buckles"};
     w = [g.m && ITEM_EN[g.m], g.r && ITEM_EN[g.r] && ITEM_EN[g.r] + " slung on the back"].filter(Boolean).join(", with ");
-    a = [EN[g.a], BEN[g.u] || "worn leather traveling boots", GEN[g.u === "g-nage" ? "g-nage" : g.g], g.s === "besace" ? "a worn leather satchel across the body" : g.s === "sac-dos" ? "a canvas backpack with a bedroll" : ""].filter(Boolean).join(", ");
+    a = [EN[g.a], BEN[g.u] || {"b-fourr":"fur-lined winter boots", "b-cav":"tall leather riding boots", "b-ferr":"hobnailed boots with reinforced toes"}[g.b] || "worn leather traveling boots", GEN[g.u === "g-nage" ? "g-nage" : g.g], g.s === "besace" ? "a worn leather satchel across the body" : g.s === "sac-dos" ? "a canvas backpack with a bedroll" : ""].filter(Boolean).join(", ");
     return {w, a, sh:false};
   }
   if (buy) { const wi = WEAPONS.find(x => cart[x[0]] > 0); w = wi ? ITEM_EN[wi[0]] : ""; const ai = ARMORS.filter(x => cart[x[0]] > 0 && armOk(c, ITEM[x[0]])).pop(); a = ai ? ITEM_EN[ai[0]] : ""; sh = cart.bouc > 0 && c !== "moi"; }
@@ -1186,6 +1186,11 @@ const ST_G = [
   {id:"g-fourr", n:"Mitaines fourrées", p:1, d:"Mitaines doublées de fourrure, pour l'hiver. Sans effet de jeu."},
   {id:"g-maille", n:"Gantelets de mailles", p:5, d:"Gantelets de mailles. Sans effet de jeu."},
   {id:"g-cav", n:"Gants de cavalier", p:2, d:"Longs gants de cuir pour tenir les rênes. Sans effet de jeu."}];
+const ST_B = [
+  {id:"", n:"Bottes de voyage", p:0, d:"Bottes de cuir solides, pour la route. Offertes à tous. Sans effet de jeu."},
+  {id:"b-fourr", n:"Bottes fourrées", p:1, d:"Bottes doublées de fourrure, pour la neige du col. Sans effet de jeu."},
+  {id:"b-cav", n:"Bottes de cavalier", p:2, d:"Hautes bottes de cuir, pour la selle et les étriers. Sans effet de jeu."},
+  {id:"b-ferr", n:"Bottes ferrées", p:2, d:"Semelles cloutées, bout renforcé : elles tiennent sur la glace et le rocher. Sans effet de jeu."}];
 const ST_S = [
   {id:"besace", n:"Besace", p:1, d:"Sacoche de cuir portée en bandoulière. Contenu : à définir par le Maître du Jeu."},
   {id:"sac-dos", n:"Sac à dos", p:2, d:"Sac de toile avec sangles et couverture roulée. Contenu : à définir par le Maître du Jeu."}];
@@ -1196,12 +1201,12 @@ const ST_U = [
   {id:"g-nage", n:"Gants de nage et d'escalade", r:"gants", lien:true, d:"Vitesses d'escalade et de nage égales à ta vitesse ; +5 aux jets de Force (Athlétisme) pour grimper ou nager (lien)."}];
 const PROP_TXT = {"Finesse":"se manie avec la Dextérité si elle est meilleure", "Légère":"permet une attaque en plus avec une 2e arme légère", "Lancer":"peut aussi se lancer", "Polyvalente":"plus de dégâts tenue à deux mains", "Deux mains":"se tient à deux mains", "Lourde":"désavantage si ta Force (ou ta Dextérité pour une arme à distance) est sous 13", "Chargement":"un seul tir par action", "Munitions":"tire des munitions (20 fournies)", "Allonge":"frappe à 3 m"};
 const propText = pr => pr.split(", ").map(p => { const k = Object.keys(PROP_TXT).find(x => p.startsWith(x)); return k ? PROP_TXT[k] : ""; }).filter(Boolean).join(" ; ");
-const ensureSt = () => { const d = {m:"", r:"", a:"", g:"", s:"", u:"", pot:0}; if (!state.sh.st || typeof state.sh.st !== "object") state.sh.st = {}; for (const k in d) if (!(k in state.sh.st)) state.sh.st[k] = d[k]; return state.sh.st; };
+const ensureSt = () => { const d = {m:"", r:"", a:"", g:"", s:"", u:"", b:"", pot:0}; if (!state.sh.st || typeof state.sh.st !== "object") state.sh.st = {}; for (const k in d) if (!(k in state.sh.st)) state.sh.st[k] = d[k]; return state.sh.st; };
 const stW = id => WEAPONS.find(w => w[0] === id);
 function stCost() {
   const g = ensureSt(); let t = 0;
   const m = ST_M.find(x => x[0] === g.m), r = ST_R.find(x => x[0] === g.r), a = ST_A.find(x => x.id === g.a), gl = ST_G.find(x => x.id === g.g), sc = ST_S.find(x => x.id === g.s);
-  if (m) t += m[1]; if (r) t += r[1] + 1; if (a) t += a.p; if (gl && g.u !== "g-nage") t += gl.p; if (sc) t += sc.p; t += (g.pot || 0) * POT_PO;
+  if (m) t += m[1]; if (r) t += r[1] + 1; if (a) t += a.p; if (gl && g.u !== "g-nage") t += gl.p; if (sc) t += sc.p; const bo = ST_B.find(x => x.id === g.b); if (bo && !ST_U.some(x => x.id === g.u && x.r === "bottes")) t += bo.p; t += (g.pot || 0) * POT_PO;
   return t;
 }
 const stPurse = () => START_PO - stCost();
@@ -1210,7 +1215,7 @@ function stText(c) {
   const g = ensureSt(), L = [];
   const m = g.m && ITEM[g.m], r = g.r && ITEM[g.r], a = ST_A.find(x => x.id === g.a), gl = ST_G.find(x => x.id === g.g), sc = ST_S.find(x => x.id === g.s), u = ST_U.find(x => x.id === g.u);
   if (m) L.push(m.n); if (r) L.push(r.n + ", " + (ammoOf(r) || "20 munitions")); if (a) L.push(a.n);
-  L.push(u && u.r === "bottes" ? u.n : "Bottes de voyage");
+  L.push(u && u.r === "bottes" ? u.n : (ST_B.find(x => x.id === g.b) || ST_B[0]).n);
   if (u && u.r === "gants") L.push(u.n); else if (gl) L.push(gl.n);
   if (sc) L.push(sc.n + " (contenu à définir)"); if (g.pot) L.push(g.pot + " potion" + (g.pot > 1 ? "s" : "") + " de guérison");
   if (c === "mag") L.push("grimoire (de classe)");
@@ -1390,7 +1395,7 @@ function renderGear() {
   if (!c) { box.append(el("p", {class:"empty", text:"Choisis d'abord une classe (étape 1)."})); return; }
   const g = ensureSt(), left = stPurse();
   const upd = () => { save(); renderGear(); renderSheet(); refreshSummary(); renderChoices(); };
-  box.append(el("p", {class:"hint"}, el("b", {text:"Comment faire"}), "Tu as 150 po. Choisis une arme de corps à corps, une arme à distance, une armure, des gants et un sac. Les bottes de voyage sont offertes. Ce qui reste est ta bourse au début de la partie. Les objets que ta classe ne sait pas manier sont grisés, avec la raison."));
+  box.append(el("p", {class:"hint"}, el("b", {text:"Comment faire"}), "Tu as 150 po. Choisis une arme de corps à corps, une arme à distance, une armure, des gants, des bottes et un sac. Les bottes de voyage sont offertes. Ce qui reste est ta bourse au début de la partie. Les objets que ta classe ne sait pas manier sont grisés, avec la raison."));
   box.append(el("div", {class:"purse2" + (left < 0 ? " over" : ""), role:"status"}, el("span", {}, "Dépensé ", el("b", {text:stCost() + " po"})), el("span", {}, "Bourse restante ", el("span", {class:"big", text:left + " po"}))));
   const icon = id => id ? el("img", {class:"gi", src:`img/equip/${id}.webp`, alt:"", loading:"lazy", onerror:function () { this.replaceWith(el("span", {class:"gi empty"})); }}) : el("span", {class:"gi empty"});
   const row = (key, label, opts, cur, desc) => {
@@ -1423,7 +1428,14 @@ function renderGear() {
   const S0 = ST_S.find(x => x.id === g.s);
   box.append(row("s", "Sac", ST_S.map(x => ({v:x.id, t:`${x.n} — ${x.p} po`})), g.s, S0 ? [el("span", {class:"pr", text:S0.p + " po · "}), S0.d] : null));
   const bootsU = ST_U.find(x => x.id === g.u && x.r === "bottes");
-  box.append(el("div", {class:"gearrow"}, icon(bootsU ? bootsU.id : "bottes"), el("div", {}, el("label", {text:"Bottes"}), el("div", {class:"gd", text:bootsU ? bootsU.n + " (objet peu commun), à la place des bottes de voyage." : "Bottes de voyage, offertes à tous."}))));
+  if (bootsU) box.append(el("div", {class:"gearrow"}, icon(bootsU.id), el("div", {}, el("label", {text:"Bottes"}), el("div", {class:"gd", text:bootsU.n + " (objet peu commun), à la place d'une paire ordinaire."}))));
+  else {
+    const B = ST_B.find(x => x.id === g.b) || ST_B[0], bsel = el("select", {id:"st-b"});
+    ST_B.forEach(x => bsel.append(el("option", {value:x.id, text:`${x.n} — ${x.p ? x.p + " po" : "offertes"}`})));
+    bsel.value = g.b || "";
+    bsel.addEventListener("change", () => { g.b = bsel.value; upd(); });
+    box.append(el("div", {class:"gearrow"}, icon("bottes"), el("div", {}, el("label", {for:"st-b", text:"Bottes"}), bsel, el("div", {class:"gd"}, el("span", {class:"pr", text:(B.p ? B.p + " po" : "offertes") + " · "}), B.d))));
+  }
   if (g.a === "robe-cape") box.append(el("div", {class:"gearrow"}, icon("robe-cape"), el("div", {}, el("label", {text:"Objet peu commun (offert)"}), el("div", {class:"gd", text:"Ta Cape de protection : c'est ton objet peu commun. Pour en prendre un autre, choisis une autre tenue."}))));
   else { const U = ST_U.find(x => x.id === g.u); box.append(row("u", "Objet peu commun (offert, facultatif, un seul)", ST_U.map(x => ({v:x.id, t:x.n + " — offert"})), g.u, U ? [U.d] : [`Ou bien la Robe et Cape de protection, dans le menu « Armure ou tenue ».`])); }
   const pq = g.pot || 0, maxPot = Math.floor((left + pq * POT_PO) / POT_PO);
@@ -1536,7 +1548,7 @@ function buildSheet(box) {
     el("span", {class:"rt-band"}, el("span", {class:"rt-main", style:`font-size:${Math.min(5, 86 / Math.max(heroName().length, 1)).toFixed(2)}cqw`}, el("span", {text:heroName()}))),
     el("span", {class:"rt-sub", text:`${spNm(S.sp)} · ${clNm(S.c)} · niveau 1`})));
   g.append(card("Identité", el("div", {class:"sugg-head"}, el("span", {class:"portrait-ph", text:"Portrait : ajouté par le Maître du Jeu"}), clsIcon(S.c, "cicon sm"), el("h3", {text:heroName()})), el("dl", {}, ...row("Espèce", spNm(S.sp)), ...row("Genre", genreTxt() || "—"), ...row("Classe", clNm(S.c) + " 1"), ...row("Historique", state.bg ? bgNm(state.bg) : "—"), ...row("Taille", txt("taille") || "—"), ...row("Catégorie", S.size), ...row("Vitesse", S.speed), ...row("Caractère", trList().join(", ") || "—"))));
-  g.append(card("Combat", el("dl", {}, ...row("CA", `${S.ac}  (${S.acN})`), ...row("PV", String(S.hp)), ...row("Initiative", sgn(S.init)), ...row("Maîtrise", "+2"))));
+  g.append(card("Combat", el("dl", {}, ...row("CA", `${S.ac}  (${S.acN})`), ...row("PV", String(S.hp)), ...row("Initiative", sgn(S.init)), ...row("Maîtrise", "+2"), ...row("Perception passive", String(10 + ((S.skills || []).find(k => k.n === "Perception") || {m:0}).m)))));
   const fl = (k, ...kids) => el("div", {class:"fill"}, el("span", {class:"fk", text:k}), ...kids);
   const svv = t => el("span", {class:"startv", text:t});
   g.append(card("Au début de la partie", el("p", {class:"empty", text:"Tout est rempli d'après tes choix. Le cahier imprimé garde une case à côté de chaque valeur, pour le crayon pendant le jeu."}), el("div", {class:"fill-grid"},
@@ -1796,15 +1808,19 @@ async function makePdf() {
     S.abil.forEach((a, i) => {
       const yy = yA + i * (hA + 2);
       pan(X0, yy, cA, hA); font(F.rub, "normal", 6.8, VIO); doc.text(C(a.n.toUpperCase()), X0 + cA / 2, yy + 4.6, {align:"center"});
-      doc.setDrawColor(...RUL); doc.setLineWidth(.25); doc.roundedRect(X0 + 5, yy + 7, cA - 10, 13, 1.5, 1.5);
-      cci(X0 + cA / 2, yy + 23.2, 3.6);
-      lab(X0 + 2, yy + hA - 1.4, `base ${a.v}`, 5.2); lab(X0 + cA - 2, yy + hA - 1.4, mod(a.v), 5.2, "right");
+      doc.setDrawColor(...RUL); doc.setLineWidth(.25); doc.roundedRect(X0 + 5, yy + 6.2, cA - 10, 10.6, 1.5, 1.5);
+      lab(X0 + cA / 2, yy + 19.2, `base ${a.v}`, 5.2, "center");
+      font(F.body, "normal", 12, VIO); doc.text("+", X0 + cA / 2 - 10, yy + 25.5, {align:"center"});
+      doc.setDrawColor(...VIO); doc.setLineWidth(.3); doc.setFillColor(255, 255, 255); doc.roundedRect(X0 + cA / 2 - 7.5, yy + 20.6, 10.5, 6.2, 1.2, 1.2, "FD");
+      lab(X0 + cA - 1.6, yy + 25, "base " + mod(a.v), 5, "right");
     });
 
     // Colonne 2 : maîtrise, inspiration, sauvegardes, compétences
     const xB = X0 + cA + 3, wB = 60;
-    cell(xB, yA, wB / 2 - 1, 14, "Maîtrise", ""); lab(xB + wB / 2 - 3, yA + 12, "base +2", 5.2, "right");
-    cell(xB + wB / 2 + 1, yA, wB / 2 - 1, 14, "Inspiration", "");
+    const pPer = S.skills ? S.skills.find(k => k.n === "Perception") : null;
+    cell(xB, yA, 16, 14, "Maîtrise", ""); lab(xB + 14, yA + 12, "base +2", 5.2, "right");
+    cell(xB + 18, yA, 20, 14, "Inspiration", "");
+    pan(xB + 40, yA, 20, 14); lab(xB + 42, yA + 3.6, "Perception"); lab(xB + 42, yA + 6.4, "passive"); if (full && pPer) lab(xB + 58, yA + 12, "base " + (10 + pPer.m), 5.2, "right");
     const ySv = yA + 17; pan(xB, ySv, wB, 45, "Jets de sauvegarde");
     ABIL.forEach((n, i) => { const yy = ySv + 11 + i * 5.8, sv = S.saves ? S.saves[i] : null; csq(xB + 3, yy - 3, 3); if (sv && sv.p) { doc.setFillColor(...VIO); doc.rect(xB + 3.7, yy - 2.3, 1.6, 1.6, "F"); } val(xB + 8.5, yy, n, 9.2); if (sv) lab(xB + wB - 16, yy, "base " + sgn(sv.m), 5.4, "right"); doc.setDrawColor(...RUL); doc.line(xB + wB - 14, yy + .6, xB + wB - 3, yy + .6); });
     const ySk = ySv + 48, hSk = yA + 6 * (hA + 2) - 2 - ySk; pan(xB, ySk, wB, hSk, "Compétences");

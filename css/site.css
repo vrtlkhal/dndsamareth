@@ -649,9 +649,9 @@ dialog.info .ifoot{padding:10px 14px 14px}
 .steps a.opt small{color:var(--glass-soft)}
 .stepintro{margin:-6px 0 12px;font-size:.98rem;color:var(--glass-soft)}
 .stepintro b{color:var(--parchment);font-weight:600}
-.gearrow{display:grid;grid-template-columns:56px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid rgba(201,168,239,.15)}
-.gearrow img.gi{width:56px;height:56px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.06)}
-.gearrow .gi.empty{display:block;width:56px;height:56px;border-radius:10px;border:1px dashed rgba(201,168,239,.3)}
+.gearrow{display:grid;grid-template-columns:96px 1fr;gap:10px;align-items:start;padding:12px 0;border-bottom:1px solid rgba(201,168,239,.15)}
+.gearrow img.gi{width:96px;height:96px;object-fit:contain;border-radius:10px;background:rgba(255,255,255,.06)}
+.gearrow .gi.empty{display:block;width:96px;height:96px;border-radius:10px;border:1px dashed rgba(201,168,239,.3)}
 .gearrow label{display:block;font:600 .85rem var(--display);color:var(--amethyst-soft);text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px}
 .gearrow select{width:100%;max-width:100%}
 .gearrow .gd{font-size:.95rem;color:var(--parchment);margin-top:6px}
@@ -731,6 +731,8 @@ dialog.info .ifoot{padding:10px 14px 14px}
 .qjump{font:inherit;color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:.25rem 1.6rem .25rem .5rem;max-width:62%;text-overflow:ellipsis;cursor:pointer;appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 11px) 55%,calc(100% - 6px) 55%;background-size:5px 5px;background-repeat:no-repeat}
 .qjump option{color:#222;background:#fff;text-transform:none}
 .revq{margin-top:1rem;text-align:center}
+
+@media (max-width:480px){.gearrow{grid-template-columns:76px 1fr}.gearrow img.gi,.gearrow .gi.empty{width:76px;height:76px}}
 
 section,details.band,#quiz,#results{scroll-margin-top:84px}
 .scroll-cue{min-width:44px;min-height:44px;display:inline-grid;place-items:center}
