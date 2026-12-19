@@ -836,7 +836,8 @@ function gearForPrompt(S) {
     const BEN = {"b-elf":"soft elven boots of supple grey-green leather", "b-gel":"fur-lined boots with frost-white trim", "b-sept":"tall riding boots with silver buckles"};
     w = [g.m && ITEM_EN[g.m], g.r && ITEM_EN[g.r] && ITEM_EN[g.r] + " slung on the back"].filter(Boolean).join(", with ");
     a = [EN[g.a], BEN[g.u] || {"b-fourr":"fur-lined winter boots", "b-cav":"tall leather riding boots", "b-ferr":"hobnailed boots with reinforced toes"}[g.b] || "worn leather traveling boots", GEN[g.u === "g-nage" ? "g-nage" : g.g], g.s === "besace" ? "a worn leather satchel across the body" : g.s === "sac-dos" ? "a canvas backpack with a bedroll" : ""].filter(Boolean).join(", ");
-    return {w, a, sh:false};
+    const af = [EN[g.a], g.s === "besace" ? "a worn leather satchel across the body" : g.s === "sac-dos" ? "a canvas backpack with a bedroll" : ""].filter(Boolean).join(", ");
+    return {w, a, af, sh:false};
   }
   if (buy) { const wi = WEAPONS.find(x => cart[x[0]] > 0); w = wi ? ITEM_EN[wi[0]] : ""; const ai = ARMORS.filter(x => cart[x[0]] > 0 && armOk(c, ITEM[x[0]])).pop(); a = ai ? ITEM_EN[ai[0]] : ""; sh = cart.bouc > 0 && c !== "moi"; }
   else {
@@ -846,32 +847,50 @@ function gearForPrompt(S) {
   }
   return {w, a, sh};
 }
+const EQ_URL = "https://vrtlkhal.github.io/dndsamareth/img/equip/";
+const EQ_EN = {m:"melee weapon", r:"ranged weapon", a:"outfit", g:"gloves", b:"boots", s:"bag"};
+function refImgs() {
+  if (state.sh.eqMode !== "start") return [];
+  const g = ensureSt(), R = [], add = (id, fr, en) => { if (id) R.push({id, fr, en, url:EQ_URL + id + ".webp"}); };
+  const nm = id => (ITEM[id] && ITEM[id].n) || (ST_A.find(x => x.id === id) || ST_G.find(x => x.id === id) || ST_S.find(x => x.id === id) || ST_U.find(x => x.id === id) || {}).n || id;
+  if (g.m) add(g.m, nm(g.m), ITEM_EN[g.m] || "the melee weapon");
+  if (g.r) add(g.r, nm(g.r), ITEM_EN[g.r] || "the ranged weapon");
+  if (g.a) add(g.a, nm(g.a), "the outfit and cloak");
+  if (g.u === "g-nage") add("g-nage", nm("g-nage"), "the gloves"); else if (g.g) add(g.g, nm(g.g), "the gloves");
+  const bu = ST_U.find(x => x.id === g.u && x.r === "bottes");
+  if (bu) add(bu.id, bu.n, "the boots"); else add("bottes", (ST_B.find(x => x.id === g.b) || ST_B[0]).n, "the boots");
+  if (g.s) add(g.s, nm(g.s), "the bag");
+  return R;
+}
 function buildPrompts() {
   const S = computeSheet(); if (!S.c || !S.sp) return null;
   const sp = S.sp, L = k => lookEn(k, sp), G = gearForPrompt(S);
-  const who = [L("age"), L("build"), genreEn(), LOOK_SP[sp], CLS_EN[S.c]].filter(Boolean).join(" ");
+  const lsp = LOOK_SP[sp] || "", kw = lsp.indexOf(" with "), spc = kw > 0 ? lsp.slice(0, kw) + " " + (CLS_EN[S.c] || "") + lsp.slice(kw) : [lsp, CLS_EN[S.c]].filter(Boolean).join(" ");
+  const who = [L("age"), L("build"), genreEn(), spc].filter(Boolean).join(" ").replace(/\s+/g, " ");
   const face = [L("skin"), sp !== "dra" && L("hair") ? (L("cut") ? L("cut") + " " : "") + L("hair") : "", L("eyes"), sp !== "dra" ? L("beard") : ""].filter(Boolean).join(", ");
   const fr = [txt("allure") && "allure: " + txt("allure"), txt("visage") && "face: " + txt("visage"), txt("signe") && "distinctive detail: " + txt("signe"), txt("presence") && "bearing: " + txt("presence")].filter(Boolean);
   const notes = fr.length ? ` Player's notes (in French, follow them closely): ${fr.join(" ; ")}.` : "";
   const style = "Painterly digital illustration, high detail, warm candle-gold rim light with subtle amethyst-purple accents, Dungeons & Dragons character art.";
-  const p1 = `Fantasy character portrait, head and shoulders, of a ${who}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}. ${L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${G.a ? " with " + G.a + " visible at the shoulders" : ""}${L("colors") ? ", in " + L("colors") : ""}.${notes} ${style} Plain dark background. No text, no letters, no watermark.`;
+  const RI = refImgs(), refLine = RI.length ? ` The equipment must match the attached reference images exactly (shape, colours, materials, ornaments): ${RI.map((r, i) => "image " + (i + 1) + " = " + r.en).join(", ")}.` : "";
+  const p1 = `The same character as in the attached full-body image: same face, same features, same hair, same horns or ears, same clothes and colours. Fantasy character portrait, head and shoulders, of a ${who}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}. ${L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${(G.af || G.a) ? " with " + (G.af || G.a) + " visible at the shoulders" : ""}${L("colors") ? ", in " + L("colors") : ""}.${notes} ${style} Plain dark background. No text, no letters, no watermark.`;
   const size = [txt("taille") && "height " + txt("taille"), txt("poids") && "weight " + txt("poids")].filter(Boolean).join(", ");
   const hold = [G.w && "holding " + G.w, G.sh && "a shield on the other arm", CLS_FOCUS[S.c]].filter(Boolean).join(", ");
-  const p2 = `Full-body fantasy character illustration of a ${who}${size ? " (" + size + ")" : ""}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}, ${L("pose") || "standing"}, entire figure visible from head to feet with a little space around it. ${G.a ? "Wearing " + G.a + (L("garb") ? " over " + L("garb") : "") : L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${L("colors") ? ", in " + L("colors") : ""}${hold ? ", " + hold : ""}.${notes} ${style} Background: completely plain uniform light grey, no scenery, no ground shadow, so the character can be cut out cleanly (or a transparent background if available). No text, no letters, no logo, no watermark, no frame.`;
-  return {face:p1, body:p2};
+  const p2 = `Full-body fantasy character illustration of a ${who}${size ? " (" + size + ")" : ""}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}, ${L("pose") || "standing"}, entire figure visible from head to feet with a little space around it. ${G.a ? "Wearing " + G.a + (L("garb") ? " over " + L("garb") : "") : L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${L("colors") ? ", in " + L("colors") : ""}${hold ? ", " + hold : ""}.${refLine}${notes} ${style} Background: completely plain uniform light grey, no scenery, no ground shadow, so the character can be cut out cleanly (or a transparent background if available). No text, no letters, no logo, no watermark, no frame.`;
+  return {face:p1, body:p2, refs:RI};
 }
 function renderPrompts() {
   const box = $("#prompts"); if (!box) return;
   box.replaceChildren(); const P = buildPrompts();
   if (!P) { box.append(el("p", {class:"empty", text:"Choisis d'abord une espèce et une classe."})); return; }
-  [["Son visage", P.face], ["Son portrait en pied", P.body]].forEach(([t, v]) => {
+  [["1. Son portrait en pied (à faire en premier)", P.body], ["2. Son visage (joindre l'image en pied obtenue)", P.face]].forEach(([t, v]) => {
     const ta = el("textarea", {readonly:"", "aria-label":t}); ta.value = v;
     const b = el("button", {class:"btn ghost", type:"button", text:"Copier", onclick:async () => { try { await navigator.clipboard.writeText(v); toast("Copié !"); } catch (e) { ta.select(); toast("Sélectionné : copie à la main"); } }});
     box.append(el("div", {class:"prompt-box"}, el("h4", {text:t}), ta, b));
   });
   box.append(el("p", {class:"row", style:"margin-top:12px"}, el("button", {class:"btn", type:"button", text:"Télécharger mes prompts visuels (texte)", onclick:() => {
     const nm = heroName().replace(/[^\p{L}\p{N} _.-]/gu, "").replace(/\s+/g, " ").trim() || "personnage";
-    const body = `${heroName()}\n\nSon visage :\n${P.face}\n\nSon portrait en pied :\n${P.body}\n`;
+    const refs = P.refs.length ? `Images de référence à joindre, dans cet ordre :\n${P.refs.map((r, i) => `  ${i + 1}. ${r.fr} : ${r.url}`).join("\n")}\n\n` : "";
+    const body = `${heroName()}\n\n1. Son portrait en pied (à faire en premier)\n${refs}${P.body}\n\n2. Son visage (dans la même conversation, en joignant l'image en pied obtenue)\n${P.face}\n`;
     const url = URL.createObjectURL(new Blob([body], {type:"text/plain;charset=utf-8"}));
     const a = el("a", {href:url, download:`Prompts visuels - ${nm}.txt`}); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
