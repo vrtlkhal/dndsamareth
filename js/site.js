@@ -362,7 +362,8 @@ function bgCard(k, pct, rank) {
 }
 
 /* ---------- Portrait ---------- */
-const txt = id => { const v = state.a[id]; if (typeof v === "string") return v.trim(); if (typeof v === "number") { const q = Q.find(x => x.id === id); if (q && q.trope && q.o[v] && q.o[v][0] && !/^Autre chose/.test(q.o[v][0])) return gtx(q.o[v][0]); } return ""; };
+const DEAD_Q = new Set(["passe","origine","dette","quete","auberge_detail","but_detail","but_lieu","allure","visage","signe","presence"]);
+const txt = id => { if (DEAD_Q.has(id)) return ""; const v = state.a[id]; if (typeof v === "string") return v.trim(); if (typeof v === "number") { const q = Q.find(x => x.id === id); if (q && q.trope && q.o[v] && q.o[v][0] && !/^Autre chose/.test(q.o[v][0])) return gtx(q.o[v][0]); } return ""; };
 const pick = id => { const q = Q.find(x => x.id === id), v = state.a[id]; return q && v != null && q.o[v] ? q.o[v] : null; };
 /* ---------- Accord en genre (Féminin) ---------- */
 const FEM_W = {Halfelin:"Halfeline",Humain:"Humaine",Nain:"Naine",Tieffelin:"Tieffeline",
@@ -377,11 +378,15 @@ const trList = () => (Array.isArray(state.a.traits) ? state.a.traits : []).map(g
 const gtx = t => !isFem() || !t ? t : t.replace(/\bIl\b/g, "Elle").replace(/\bil\b/g, "elle").replace(/\bOn le dit\b/g, "On la dit")
   .replace(/\ble mènera\b/g, "la mènera").replace(/\ble prend\b/g, "la prend").replace(/\ble fait fuir\b/g, "la fait fuir").replace(/derrière lui\b/g, "derrière elle")
   .replace(/\bforcé(?![\wà-ÿ])/g, "forcée").replace(/\bTrop fier\b/g, "Trop fière").replace(/\bcelui\b/g, "celle").replace(/\brecherché(?![\wà-ÿ])/g, "recherchée");
-function heroName() {
-  const n = txt("nom"); if (!n) return "Ton personnage";
+function parseNom() {
+  const n = (txt("nom") || "").trim(); if (!n) return {hero:"", player:""};
   const parts = n.split(/\s+[—–-]\s+/);
-  return (parts[1] || parts[0]).trim();
+  if (parts.length > 1) return {player:parts[0].trim(), hero:parts.slice(1).join(" — ").trim()};
+  const m = n.match(/^(.*?)\s*\(([^)]+)\)\s*$/);
+  if (m && m[1]) return {hero:m[1].trim(), player:m[2].trim()};
+  return {hero:n, player:""};
 }
+function heroName() { return parseNom().hero || "Ton personnage"; }
 function portrait() {
   const H = heroName(), s = scores(), sec = [];
   const who = [];
@@ -1663,7 +1668,7 @@ async function makePdf() {
     const [d1, d3, cov, logo] = await Promise.all([fetchDoc("volume-1.html"), fetchDoc("volume-3.html"), toJpeg("img/chargement-2.webp"), imgData("img/samaret.png")]);
     const T = knowTokens(), knows = k => k.split(" ").some(x => T.has(x));
     const S = computeSheet(), full = S.c && S.sp, bg0 = state.bg || (baseGuess() || {}).bg || "";
-    const player = (txt("nom").split(/\s+[—–-]\s+/)[0] || "").trim();
+    const player = parseNom().player;
     const tr0 = Array.isArray(state.a.traits) ? state.a.traits : [];
 
     /* ---------- Couverture : image pleine page, quatre lignes ---------- */
