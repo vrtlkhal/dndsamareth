@@ -1706,7 +1706,7 @@ async function makePdf() {
     for (const sel of ["#bref", "#regles"]) for (const c of cardsOf(d1, sel)) { if (SKIP.test(c.h)) continue; sub(c.h); c.li.forEach(l => bullet(l)); y += 2.5; }
     if (!d1) para("Les règles n'ont pas pu être chargées : elles restent à lire dans le Premier Volume du site.", 10.5, MUT, "italic");
 
-    const bref = () => {
+    const bref = (withLibre = true) => {
       const H0 = heroName(), lw = (a, b) => a ? a.charAt(0).toLowerCase() + a.slice(1) : b, P = [];
       const who = [spNm(S.sp).toLowerCase(), clNm(S.c).toLowerCase()].filter(Boolean).join(" ");
       P.push(H0 + (who ? ", " + who : "") + (bg0 ? ", " + bgNm(bg0).toLowerCase() + " avant l'aventure" : "") + ".");
@@ -1715,7 +1715,7 @@ async function makePdf() {
       const mi = pick("milieu"); if (mi) P.push("Il a grandi " + lw(mi[0]).replace(/\.$/, "") + ".");
       const me = pick("metier"); if (me) P.push("Avant l'aventure : " + lw(me[0]).replace(/\.$/, "") + ".");
       if (txt("perte")) P.push("Il a perdu : " + lw(txt("perte")).replace(/\.$/, "") + ".");
-      if (txt("libre")) P.push(txt("libre"));
+      if (withLibre && txt("libre")) P.push(txt("libre"));
       if (txt("quete")) P.push("Il cherche : " + lw(txt("quete")).replace(/\.$/, "") + ".");
       if (txt("ideal")) P.push("Son idéal : " + txt("ideal").replace(/\.$/, "") + ".");
       if (txt("defaut")) P.push("Son défaut : " + txt("defaut").replace(/\.$/, "") + ".");
@@ -1733,9 +1733,12 @@ async function makePdf() {
       y -= 3; sepAt(y, 70); y += 14;
       const idl = [spNm(S.sp), genreTxt(), S.c ? clNm(S.c) + ", niveau 1" : "", bgNm(state.bg), txt("taille")].filter(Boolean).join("  ·  ");
       if (idl) { font(F.rub, "normal", 10.5, GOLD); doc.splitTextToSize(C(idl), CW).forEach(l => { doc.text(l, W / 2, y, {align:"center"}); y += 6; }); y += 6; }
-      font(F.body, "normal", 12.5, INK); doc.splitTextToSize(C(B.t), CW).forEach(l => { if (y < H - M - 30) { doc.text(l, M, y); y += 6.4; } });
-      if (B.st) { y += 6; font(F.body, "italic", 10.5, MUT); doc.splitTextToSize(C(B.st), CW).forEach(l => { doc.text(l, M, y); y += 5.2; }); }
-      if (txt("secret")) { y += 8; font(F.rub, "normal", 7.6, RED); doc.text("SECRET, POUR LE MAÎTRE DU JEU SEULEMENT", M, y, {charSpace:.5}); y += 5.5; font(F.body, "italic", 11, INK); doc.splitTextToSize(C(txt("secret")), CW).forEach(l => { doc.text(l, M, y); y += 5.6; }); }
+      const yMax = H - M - 16; let cur = RECAP;
+      const more = () => { cur += 1; doc.insertPage(cur); doc.setPage(cur); frame(); y = M + 10; SEC.forEach(e => { if (e[2] >= cur) e[2] += 1; }); };
+      const ln = (l, x, lh, opt) => { if (y > yMax) more(); doc.text(l, x, y, opt); y += lh; };
+      font(F.body, "normal", 12.5, INK); doc.splitTextToSize(C(B.t), CW).forEach(l => { font(F.body, "normal", 12.5, INK); ln(l, M, 6.4); });
+      if (B.st) { y += 6; doc.splitTextToSize(C(B.st), CW).forEach(l => { font(F.body, "italic", 10.5, MUT); ln(l, M, 5.2); }); }
+      if (txt("secret")) { y += 8; if (y > yMax - 12) more(); font(F.rub, "normal", 7.6, RED); doc.text("SECRET, POUR LE MAÎTRE DU JEU SEULEMENT", M, y, {charSpace:.5}); y += 5.5; font(F.body, "italic", 11, INK); doc.splitTextToSize(C(txt("secret")), CW).forEach(l => { font(F.body, "italic", 11, INK); ln(l, M, 5.6); }); }
       doc.setPage(doc.getNumberOfPages()); y = yKeep; }
     /* ---------- Troisième Volume ---------- */
     secHead("monde", "Le monde, tel que tu le connais", "Ce que tout le monde sait, et ce que tu es seul à savoir.");
@@ -1913,17 +1916,18 @@ async function makePdf() {
     sheetPage();
     font(F.deco, "normal", 15, VIO); doc.text("Portrait et histoire", X0, 22);
     ty = 28;
-    { const B = bref(); font(F.body, "normal", 10.2, INKD); const ls = doc.splitTextToSize(C(B.t), XW - 8), hb = 12 + ls.length * 4.6 + (B.st ? 6 : 0);
+    { const B = bref(false); font(F.body, "normal", 10.2, INKD); const ls = doc.splitTextToSize(C(B.t), XW - 8), hb = 12 + ls.length * 4.6 + (B.st ? 6 : 0);
       pan(X0, ty, XW, hb, "En bref"); font(F.body, "normal", 10.2, INKD); ls.forEach((l, i) => doc.text(l, X0 + 4, ty + 11 + i * 4.6)); if (B.st) { font(F.rub, "normal", 7.5, GLD); doc.text(C(B.st), X0 + 4, ty + hb - 3); } ty += hb + 7; }
     const secs = portrait().filter(([t]) => !t.startsWith("Qui est"));
     const wP = XW;
+    const brk = need0 => { if (ty + need0 > 280) { sheetPage(); font(F.deco, "normal", 15, VIO); doc.text("Portrait et histoire (suite)", X0, 22); ty = 30; } };
     secs.forEach(([t, lines]) => {
-      if (ty > 250) return;
+      brk(12);
       font(F.rub, "normal", 7.6, VIO); doc.text(C(t.toUpperCase()), X0, ty, {charSpace:.5}); doc.setDrawColor(...GLD); doc.setLineWidth(.3); doc.line(X0, ty + 1.3, X1, ty + 1.3); ty += 5.5;
-      font(F.body, "normal", 9.6, INKD); lines.forEach(l => doc.splitTextToSize(C(l), wP).forEach(s0 => { if (ty < 262) { doc.text(s0, X0, ty); ty += 4.3; } })); ty += 3;
+      lines.forEach(l => doc.splitTextToSize(C(l), wP).forEach(s0 => { brk(4.3); font(F.body, "normal", 9.6, INKD); doc.text(s0, X0, ty); ty += 4.3; })); ty += 3;
     });
-    if (txt("secret")) { font(F.rub, "normal", 7.6, RED); doc.text("SECRET, POUR LE MAÎTRE DU JEU SEULEMENT", X0, ty, {charSpace:.5}); ty += 5; font(F.body, "italic", 9.6, INKD); doc.splitTextToSize(C(txt("secret")), wP).forEach(s0 => { doc.text(s0, X0, ty); ty += 4.3; }); ty += 3; }
-    pan(X0, ty, XW, 283 - ty, "Ce que l'aventure a changé"); rules(X0, ty + 4, XW, 283 - ty - 4, 6.5);
+    if (txt("secret")) { brk(12); font(F.rub, "normal", 7.6, RED); doc.text("SECRET, POUR LE MAÎTRE DU JEU SEULEMENT", X0, ty, {charSpace:.5}); ty += 5; doc.splitTextToSize(C(txt("secret")), wP).forEach(s0 => { brk(4.3); font(F.body, "italic", 9.6, INKD); doc.text(s0, X0, ty); ty += 4.3; }); ty += 3; }
+    brk(45); pan(X0, ty, XW, 283 - ty, "Ce que l'aventure a changé"); rules(X0, ty + 4, XW, 283 - ty - 4, 6.5);
 
     /* ---------- Page 6 : relations et quêtes ---------- */
     sheetPage();
