@@ -1363,7 +1363,7 @@ const wRow = name => WEAPONS.find(w => w[1] === String(name).replace(/ \(lancer\
 const isRangedRow = w => !!w[7] || /Lancer/.test(w[4]);
 const kitMelee = c => (KIT[c].at || []).find(a => { const w = wRow(a[0]); return w && !w[7] && !/\(lancer\)/.test(a[0]); }) || null;
 const kitRange = c => (KIT[c].at || []).find(a => { const w = wRow(a[0]); return w && (w[7] || /\(lancer\)/.test(a[0])); }) || null;
-const AMMO = {"flèches":"carquois et 20 flèches", "carreaux":"étui et 20 carreaux", "billes":"20 billes de fronde", "dards":"50 dards"};
+const AMMO = {"flèches":"carquois de 20 flèches", "carreaux":"étui de 20 carreaux", "billes":"20 billes de fronde", "dards":"50 dards"};
 const ammoOf = it => { const m = (WEAPONS.find(w => w[0] === it.id) || [])[4] || ""; const k = Object.keys(AMMO).find(a => m.includes("(" + a + ")")); return k ? AMMO[k] : ""; };
 const rTuple = (c, it) => { const t = wTuple(c, it); if (!it.rg) t[0] = it.n + " (lancer)"; return t; };
 function kitEqText(c) {
@@ -2122,4 +2122,13 @@ if ($("#savoirGrid")) renderSavoir();
     fill(pageOf(url)); ld.classList.add("on");
     setTimeout(() => { location.href = url.href; }, matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 420);
   });
+})();
+
+/* ---------- Langue : FR / PT, choix mémorisé ---------- */
+(() => {
+  const a = document.querySelector(".dock-lang"); if (!a) return;
+  const here = (document.documentElement.lang || "fr").slice(0, 2);
+  let pref = null; try { pref = localStorage.getItem("dnd-lang"); } catch (e) {}
+  if (pref && pref !== here && pref === a.dataset.lang && !sessionStorage.getItem("dnd-lang-stay")) { location.replace(a.getAttribute("href") + location.hash); return; }
+  a.addEventListener("click", ev => { try { localStorage.setItem("dnd-lang", a.dataset.lang); } catch (e) {} ev.preventDefault(); location.href = a.getAttribute("href") + location.hash; });
 })();

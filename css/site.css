@@ -773,6 +773,9 @@ summary{min-height:44px}
 .dv:hover{background:rgba(255,255,255,.06)}
 .dv[aria-current="page"]{background:linear-gradient(180deg,#f3dc93,#cfa23f);color:#1a1230;box-shadow:0 2px 12px rgba(212,175,55,.35)}
 .dv[aria-current="page"] b{background:#1a1230;border-color:#1a1230;color:#f3dc93}
+.dock-lang{display:flex;align-items:center;justify-content:center;gap:6px;height:42px;min-width:42px;padding:0 10px;margin-left:2px;border-radius:999px;border:1px solid rgba(212,175,55,.25);color:var(--gold-soft);text-decoration:none;font:600 .74rem/1 var(--rubric);letter-spacing:.08em}
+.dock-lang b{font-weight:700}.dock-lang .dl-g{display:none}
+.dock-lang:hover{background:rgba(212,175,55,.12)}
 .dock-ch{display:flex;align-items:center;gap:8px;height:42px;padding:0 16px 0 12px;margin-left:2px;border-radius:999px;border:1px solid rgba(212,175,55,.35);background:rgba(255,255,255,.04);color:var(--gold-soft);font:600 .8rem/1 var(--rubric);letter-spacing:.06em;cursor:pointer;max-width:280px;transition:background .2s,border-color .2s}
 .dock-ch svg{width:18px;height:18px;flex:0 0 auto}
 .dock-ch .dc-cur{color:#e9e1f7;font:500 .86rem/1 var(--body,inherit);letter-spacing:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
@@ -805,11 +808,18 @@ summary{min-height:44px}
   .dock-ch svg{width:22px;height:26px}
   .dock-ch .dc-cur{display:none}
   .dock-ch[aria-expanded="true"]{background:rgba(212,175,55,.16);color:#f3dc93}
+  .dock-lang{flex:0 0 auto;flex-direction:column;gap:3px;height:54px;min-width:44px;padding:0 4px;border:0;border-radius:14px;margin:0;font-family:inherit;font-size:12px;letter-spacing:0;color:#cbbfe3}
+  .dock-lang b{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid rgba(212,175,55,.45);font:700 .6rem/1 var(--rubric);color:var(--gold-soft)}
+  .dock-lang .dl-g{display:none}
   .chsheet{left:8px;right:8px;width:auto;transform:none;border-radius:20px;animation:chup .2s ease}
   @keyframes chup{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 }
 @media (max-width:900px){.dock-home,.dv,.dock-ch{min-width:0;overflow:hidden}.dock .dl-s,.dock .dc-l{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media (max-width:360px){.dock{margin:6px 6px 12px;padding:4px}.dv,.dock-ch{font-size:11px}}
+@media (max-width:400px){.dock-lang{min-width:30px;padding:0 1px}.dock-lang b{width:24px;height:24px;font-size:.55rem}.dock{gap:0}}
+@media (max-width:420px){.dv,.dock-ch,.dock-home{font-size:11px}}
+@media (max-width:340px){.dv,.dock-ch,.dock-home{font-size:10px;letter-spacing:-.02em}}
+html[lang="pt-BR"] .band-head h2::before{content:"Capítulo " counter(chap,upper-roman)}
 @media (min-width:901px) and (max-width:1180px){.dv .dl-l{display:none}.dv .dl-s{display:inline}.dock-ch .dc-cur{max-width:110px}}
 @media (prefers-reduced-motion:reduce){.chsheet{animation:none}}
 section,details.band,#quiz,#results,#st-1,#st-2,#st-3,#st-4,#st-5,#st-6,#st-7{scroll-margin-top:84px}
