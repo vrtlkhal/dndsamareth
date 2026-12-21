@@ -1998,7 +1998,7 @@ async function makePdf() {
       doc.setDrawColor(...LINE); doc.setLineWidth(.25); doc.setLineDashPattern([.6, 1.6], 0); doc.line(M + 25 + tw, y - 1, W - M - 16, y - 1); doc.setLineDashPattern([], 0);
       y += 19;
     });
-    y += 8; sepAt(y, 60); y += 18;
+    y = H - M - (player ? 52 : 40); sepAt(y, 60); y += 18;
     font(F.body, "italic", 11.5, MUT); doc.text(C("Campagne de Mi-Hiver · Sam'Areth, 1370 CV"), W / 2, y, {align:"center"}); y += 7;
     doc.text(C("Campagne familiale, Noël 2026"), W / 2, y, {align:"center"});
     if (player) { y += 12; font(F.body, "italic", 13, GOLDS); doc.text(C(heroName() + (isFem() ? ", jouée par " : ", joué par ") + player), W / 2, y, {align:"center"}); }
