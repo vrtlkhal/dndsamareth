@@ -1801,11 +1801,21 @@ async function makePdf() {
       doc.addPage(); doc.setFillColor(...PAP); doc.rect(0, 0, W, H, "F");
       doc.setDrawColor(...GLD); doc.setLineWidth(.6); doc.rect(7, 7, W - 14, H - 14); doc.setLineWidth(.2); doc.rect(9, 9, W - 18, H - 18);
     };
+    let PANS = [];
     const pan = (x, yy, w, h, t) => {
+      PANS.push([doc.getCurrentPageInfo().pageNumber, x, yy, w, h]);
       doc.setFillColor(255, 255, 255); doc.setDrawColor(...VIO); doc.setLineWidth(.35); doc.roundedRect(x, yy, w, h, 1.8, 1.8, "FD");
-      if (t) { doc.setFillColor(...VIO); doc.roundedRect(x, yy, w, 6, 1.8, 1.8, "F"); doc.rect(x, yy + 3, w, 3, "F"); font(F.rub, "normal", 7.2, GOLDS); ctext(C(t.toUpperCase()), x + w / 2, yy + 4.3, .6); }
+      if (t) { doc.setFillColor(...VIO); doc.roundedRect(x, yy, w, 6, 1.8, 1.8, "F"); doc.rect(x, yy + 3, w, 3, "F"); const T0 = C(t.toUpperCase()); let z = 7.2, cs = .6; font(F.rub, "normal", z, GOLDS); while (z > 4.6 && doc.getTextWidth(T0) + cs * (T0.length - 1) > w - 4) { z -= .2; cs = Math.max(.2, cs - .03); doc.setFontSize(z); } ctext(T0, x + w / 2, yy + 4.3, cs); }
     };
-    const lab = (x, yy, t, sz = 6.4, al = "left") => { font(F.rub, "normal", sz, MUTD); ctext(C(t.toUpperCase()), x, yy, .3, al); };
+    const lab = (x, yy, t, sz = 6.4, al = "left") => {
+      const T0 = C(t.toUpperCase()), pg = doc.getCurrentPageInfo().pageNumber;
+      const P = PANS.filter(q => q[0] === pg && x >= q[1] && x <= q[1] + q[3] && yy >= q[2] && yy <= q[2] + q[4]).sort((a, b) => a[3] * a[4] - b[3] * b[4])[0];
+      let maxW = Infinity;
+      if (P) { const L = P[1] + 1.6, R = P[1] + P[3] - 1.6; maxW = al === "left" ? R - x : al === "right" ? x - L : 2 * Math.min(x - L, R - x); }
+      let z = sz, cs = .3; font(F.rub, "normal", z, MUTD);
+      while (z > 3.6 && doc.getTextWidth(T0) + cs * Math.max(0, T0.length - 1) > maxW) { z -= .15; cs = Math.max(.05, cs - .02); doc.setFontSize(z); }
+      ctext(T0, x, yy, cs, al);
+    };
     const val = (x, yy, t, sz = 10, al = "left", st = "normal") => { font(F.body, st, sz, INKD); doc.text(C(t), x, yy, {align:al}); };
     const fit = (t, w, sz, f = F.body, st = "normal") => { doc.setFont(f, st); let z = sz; doc.setFontSize(z); while (z > 6 && doc.getTextWidth(C(t)) > w) { z -= .3; doc.setFontSize(z); } return z; };
     const cell = (x, yy, w, h, l, v) => { pan(x, yy, w, h); lab(x + 2, yy + 3.6, l); if (v) { const z = fit(v, w - 4, 10); val(x + 2, yy + h - 2.6, v, z); } };
@@ -1853,7 +1863,7 @@ async function makePdf() {
     const ySv = yA + 17; pan(xB, ySv, wB, 45, "Jets de sauvegarde");
     ABIL.forEach((n, i) => { const yy = ySv + 11 + i * 5.8, sv = S.saves ? S.saves[i] : null; csq(xB + 3, yy - 3, 3); if (sv && sv.p) { doc.setFillColor(...VIO); doc.rect(xB + 3.7, yy - 2.3, 1.6, 1.6, "F"); } val(xB + 8.5, yy, n, 9.2); if (sv) lab(xB + wB - 16, yy, "base " + sgn(sv.m), 5.4, "right"); doc.setDrawColor(...RUL); doc.line(xB + wB - 14, yy + .6, xB + wB - 3, yy + .6); });
     const ySk = ySv + 48, hSk = yA + 6 * (hA + 2) - 2 - ySk; pan(xB, ySk, wB, hSk, "Compétences");
-    S.skills.forEach((k, i) => { const yy = ySk + 11 + i * 5.75; csq(xB + 3, yy - 3, 3); if (k.p) { doc.setFillColor(...VIO); doc.rect(xB + 3.7, yy - 2.3, 1.6, 1.6, "F"); } if (k.e) { csq(xB + 7, yy - 3, 3); doc.setFillColor(...VIO); doc.rect(xB + 7.7, yy - 2.3, 1.6, 1.6, "F"); } val(xB + 11.5, yy, `${k.n}`, 8.6); const nw = doc.getTextWidth(C(k.n)); if (nw < 24) lab(xB + 11.5 + nw + 1.2, yy, k.a.slice(0, 3), 4.8); lab(xB + wB - 16, yy, "base " + sgn(k.m), 5.2, "right"); doc.setDrawColor(...RUL); doc.line(xB + wB - 14, yy + .6, xB + wB - 3, yy + .6); });
+    S.skills.forEach((k, i) => { const yy = ySk + 11 + i * 5.75; csq(xB + 3, yy - 3, 3); if (k.p) { doc.setFillColor(...VIO); doc.rect(xB + 3.7, yy - 2.3, 1.6, 1.6, "F"); } if (k.e) { csq(xB + 7, yy - 3, 3); doc.setFillColor(...VIO); doc.rect(xB + 7.7, yy - 2.3, 1.6, 1.6, "F"); } const room = wB - 41.5, zN = fit(k.n, room, 8.6); val(xB + 11.5, yy, `${k.n}`, zN); const nw = doc.getTextWidth(C(k.n)); if (nw + 6 <= room + 2) lab(xB + 11.5 + nw + 1.2, yy, k.a.slice(0, 3), 4.8); lab(xB + wB - 16, yy, "base " + sgn(k.m), 5.2, "right"); doc.setDrawColor(...RUL); doc.line(xB + wB - 14, yy + .6, xB + wB - 3, yy + .6); });
     lab(xB + 3, ySk + hSk - 1.8, "coché : maîtrise · deux : expertise", 4.8);
 
     // Colonne 3 : combat
