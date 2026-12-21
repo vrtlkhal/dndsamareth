@@ -1541,9 +1541,13 @@ function renderChoices() {
   box.append(el("p", {style:"margin-top:14px"}, el("b", {text:"Idiomas: "}), langsOf(c, sp) + " (conforme a sua espécie, nada a escolher)."));
   if (K.ma) {
     const ms = el("select", {"aria-label":"Maestria de arma"}); ms.append(el("option", {value:"", text:"— escolher —"}));
-    const atl = attackList(c).filter(a => a[0] !== "Mãos nuas" && !/artes marciais/.test(a[0])).map(a => a[0]);
+    const eqd = attackList(c).filter(a => a[0] !== "Mãos nuas" && !/artes marciais/.test(a[0])).map(a => a[0]);
+    const prof = WEAPONS.map(w => ITEM[w[0]]).filter(it => it && wpnProf(c, it)).map(it => it.n).filter(n => !eqd.includes(n));
+    const atl = [...eqd, ...prof];
     if (state.sh.mastery && !atl.includes(state.sh.mastery)) state.sh.mastery = "";
-    atl.forEach(n => ms.append(el("option", {value:n, text:n}))); ms.value = state.sh.mastery;
+    if (eqd.length) { const g1 = el("optgroup", {label:"Tuas armas"}); eqd.forEach(n => g1.append(el("option", {value:n, text:n}))); ms.append(g1); }
+    if (prof.length) { const g2 = el("optgroup", {label:eqd.length ? "Outras armas que você domina" : "Armas que você domina"}); prof.forEach(n => g2.append(el("option", {value:n, text:n}))); ms.append(g2); }
+    ms.value = state.sh.mastery;
     ms.addEventListener("change", () => { state.sh.mastery = ms.value; save(); renderSheet(); refreshSummary(); });
     box.append(el("div", {class:"bonusrow"}, el("label", {text:"Sua maestria de arma (regra da casa: só uma):"}), ms));
   } else state.sh.mastery = "";
