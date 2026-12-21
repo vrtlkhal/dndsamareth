@@ -1706,7 +1706,7 @@ async function makePdf() {
       if (B) try { const hB = 172, wB = hB * B.w / B.h; doc.addImage(B.d, "PNG", (W - wB) / 2, yName + 7 - hB, wB, hB); } catch (e) {}
       font(F.deco, "normal", 30, GOLDS); const nl = doc.splitTextToSize(C(heroName()), CW).slice(0, 2); nl.forEach((l, i) => doc.text(l, W / 2, yName - (nl.length - 1 - i) * 12, {align:"center"}));
       let yc = H - 30;
-      if (player) { font(F.body, "italic", 13, AME); doc.text(C("Joué par " + player), W / 2, yc, {align:"center"}); }
+      if (player) { font(F.body, "italic", 13, AME); doc.text(C((isFem() ? "Jouée par " : "Joué par ") + player), W / 2, yc, {align:"center"}); }
       const line = [spNm(S.sp), clNm(S.c), bgNm(bg0)].filter(Boolean).join("  ·  ");
       if (line) { font(F.rub, "normal", 10.5, GOLD); ctext(C(line), W / 2, yc + 8, .6); }
     }
@@ -1822,7 +1822,7 @@ async function makePdf() {
       doc.saveGraphicsState(); doc.roundedRect(bx, by, bw, bh, 1.2, 1.2, null); doc.clip(); doc.discardPath(); doc.addImage(Fc, "JPEG", bx + (bw - iw) / 2, by + (bh - ih) * .25, iw, ih); doc.restoreGraphicsState(); } catch (e) {} }
     // Nom, joueur
     { const z = fit(heroName(), XW - 52, 22, F.deco); font(F.deco, "normal", z, VIO); doc.text(C(heroName()), X0, 23); }
-    lab(X0, 29, "Nom du personnage"); if (player) { font(F.body, "italic", 10, MUTD); doc.text(C("joué par " + player), X0 + 40, 29); }
+    lab(X0, 29, "Nom du personnage"); if (player) { font(F.body, "italic", 10, MUTD); doc.text(C((isFem() ? "jouée par " : "joué par ") + player), X0 + 40, 29); }
     const hw = XW - 50;
     cell(X0, 33, hw * .36 - 1.5, 15, "Espèce", spN + (S.lin ? " · " + S.lin : ""));
     cell(X0 + hw * .36, 33, hw * .34 - 1.5, 15, "Classe(s)", clsN ? clsN + " 1" : "");
