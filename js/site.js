@@ -865,7 +865,7 @@ function refImgs() {
 function buildPrompts() {
   const S = computeSheet(); if (!S.c || !S.sp) return null;
   const sp = S.sp, L = k => lookEn(k, sp), G = gearForPrompt(S);
-  const lsp = LOOK_SP[sp] || "", kw = lsp.indexOf(" with "), spc = kw > 0 ? lsp.slice(0, kw) + " " + (CLS_EN[S.c] || "") + lsp.slice(kw) : [lsp, CLS_EN[S.c]].filter(Boolean).join(" ");
+  const lsp = LOOK_SP[sp] || "", kw = (m => m ? m.index : -1)(lsp.match(/ with |, /)), spc = kw > 0 ? lsp.slice(0, kw) + " " + (CLS_EN[S.c] || "") + lsp.slice(kw) : [lsp, CLS_EN[S.c]].filter(Boolean).join(" ");
   const who = [L("age"), L("build"), genreEn(), spc].filter(Boolean).join(" ").replace(/\s+/g, " ");
   const face = [L("skin"), sp !== "dra" && L("hair") ? (L("cut") ? L("cut") + " " : "") + L("hair") : "", L("eyes"), sp !== "dra" && L("beard") !== "clean-shaven" ? L("beard") : ""].filter(Boolean).join(", ");
   const fr = [txt("allure") && "allure: " + txt("allure"), txt("visage") && "face: " + txt("visage"), txt("signe") && "distinctive detail: " + txt("signe"), txt("presence") && "bearing: " + txt("presence")].filter(Boolean);
@@ -874,8 +874,10 @@ function buildPrompts() {
   const RI = refImgs(), refLine = RI.length ? ` The equipment must match the attached reference images exactly (shape, colours, materials, ornaments): ${RI.map((r, i) => "image " + (i + 1) + " = " + r.en).join(", ")}.` : "";
   const p1 = `The same character as in the attached full-body image: same face, same features, same hair, same horns or ears, same clothes and colours. Fantasy character portrait, head and shoulders, of a ${who}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}. ${L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${(G.af || G.a) ? " with " + (G.af || G.a) + " visible at the shoulders" : ""}${L("colors") ? ", in " + L("colors") : ""}.${notes} ${style} Plain dark background. No text, no letters, no watermark.`;
   const size = [txt("taille") && "height " + txt("taille"), txt("poids") && "weight " + txt("poids")].filter(Boolean).join(", ");
-  const hold = [G.w && "holding " + G.w, G.sh && "a shield on the other arm", CLS_FOCUS[S.c]].filter(Boolean).join(", ");
-  const p2 = `Full-body fantasy character illustration of a ${who}${size ? " (" + size + ")" : ""}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}, ${L("pose") || "standing"}, entire figure visible from head to feet with a little space around it. ${G.a ? "Wearing " + G.a + (L("garb") ? " over " + L("garb") : "") : L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${L("colors") ? ", in " + L("colors") : ""}${hold ? ", " + hold : ""}.${refLine}${notes} ${style} Background: completely plain uniform light grey, no scenery, no ground shadow, so the character can be cut out cleanly (or a transparent background if available). No text, no letters, no logo, no watermark, no frame.`;
+  const casting = /^casting/.test(L("pose") || "") && G.w && !G.sh, poseTx = casting ? "casting a spell" : (L("pose") || "standing");
+  const focus = state.sh.eqMode === "start" && S.c !== "moi" ? "" : CLS_FOCUS[S.c];
+  const hold = [G.w && (casting ? (([wm, ...wr]) => "holding " + wm + " in one hand, the other hand raised and glowing with a spell" + (wr.length ? ", with " + wr.join(", with ") : ""))(G.w.split(", with ")) : "holding " + G.w), G.sh && "a shield on the other arm", focus].filter(Boolean).join(", ");
+  const p2 = `Full-body fantasy character illustration of a ${who}${size ? " (" + size + ")" : ""}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}, ${poseTx}, entire figure visible from head to feet with a little space around it. ${G.a ? "Wearing " + (L("garb") ? L("garb") + " under " : "") + G.a : L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${L("colors") ? ", in " + L("colors") : ""}${hold ? ", " + hold : ""}.${refLine}${notes} ${style} Background: completely plain uniform light grey, no scenery, no ground shadow, so the character can be cut out cleanly (or a transparent background if available). No text, no letters, no logo, no watermark, no frame.`;
   return {face:p1, body:p2, refs:RI};
 }
 function renderPrompts() {
