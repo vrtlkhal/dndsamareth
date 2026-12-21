@@ -1859,7 +1859,7 @@ async function makePdf() {
     // Colonne 3 : combat
     const xC = xB + wB + 3, wC = X1 - xC;
     const c3 = (wC - 4) / 3;
-    [["Armure (CA)", full ? "base " + S.ac : ""], ["Initiative", full ? "base " + sgn(S.init) : ""], ["Vitesse", full ? S.speed : ""]].forEach(([l, b], i) => { const x = xC + i * (c3 + 2); pan(x, yA, c3, 20); lab(x + c3 / 2, yA + 4, l, 6, "center"); if (b) lab(x + c3 / 2, yA + 18, b, 5.4, "center"); });
+    [["Armure (CA)", full ? "base " + S.ac : ""], ["Initiative", full ? "base " + sgn(S.init) : ""], ["Vitesse", full ? "base " + S.speed : ""]].forEach(([l, b], i) => { const x = xC + i * (c3 + 2); pan(x, yA, c3, 20); lab(x + c3 / 2, yA + 4, l, 6, "center"); if (b) lab(x + c3 / 2, yA + 18, b, 5.4, "center"); });
     const yHP = yA + 23; pan(xC, yHP, wC, 34, "Points de vie");
     lab(xC + 3, yHP + 11, "Maximum"); if (full) lab(xC + 26, yHP + 11, "base " + S.hp, 5.4); doc.setDrawColor(...RUL); doc.line(xC + 40, yHP + 11.5, xC + wC - 3, yHP + 11.5);
     lab(xC + 3, yHP + 18, "Actuels"); doc.setDrawColor(...RUL); doc.roundedRect(xC + 3, yHP + 19.5, wC * .62 - 4, 12, 1.2, 1.2);
@@ -1991,6 +1991,7 @@ async function makePdf() {
     y += 8; sepAt(y, 60); y += 18;
     font(F.body, "italic", 11.5, MUT); doc.text(C("Campagne de Mi-Hiver · Sam'Areth, 1370 CV"), W / 2, y, {align:"center"}); y += 7;
     doc.text(C("Campagne familiale, Noël 2026"), W / 2, y, {align:"center"});
+    if (player) { y += 12; font(F.body, "italic", 13, GOLDS); doc.text(C(heroName() + (isFem() ? ", jouée par " : ", joué par ") + player), W / 2, y, {align:"center"}); }
 
     const n = doc.getNumberOfPages();
     for (let i = 2; i <= n - 1; i++) {
