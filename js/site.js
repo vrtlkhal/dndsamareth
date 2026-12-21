@@ -422,7 +422,7 @@ function portrait() {
   if (inn.length) sec.push(["Ce soir, à la Herse", inn.map(gtx)]);
   const vis = [];
   if (genreTxt()) vis.push("Genre : " + genreTxt());
-  if (txt("taille") || txt("poids")) vis.push("Gabarit : " + [txt("taille"), txt("poids")].filter(Boolean).join(", "));
+  if (txt("taille") || txt("poids")) vis.push("Taille : " + [txt("taille"), txt("poids")].filter(Boolean).join(", "));
   if (txt("allure")) vis.push("Allure : " + txt("allure"));
   if (txt("visage")) vis.push("Visage : " + txt("visage"));
   if (txt("signe")) vis.push("Détail marquant : " + txt("signe"));
@@ -867,7 +867,7 @@ function buildPrompts() {
   const sp = S.sp, L = k => lookEn(k, sp), G = gearForPrompt(S);
   const lsp = LOOK_SP[sp] || "", kw = lsp.indexOf(" with "), spc = kw > 0 ? lsp.slice(0, kw) + " " + (CLS_EN[S.c] || "") + lsp.slice(kw) : [lsp, CLS_EN[S.c]].filter(Boolean).join(" ");
   const who = [L("age"), L("build"), genreEn(), spc].filter(Boolean).join(" ").replace(/\s+/g, " ");
-  const face = [L("skin"), sp !== "dra" && L("hair") ? (L("cut") ? L("cut") + " " : "") + L("hair") : "", L("eyes"), sp !== "dra" ? L("beard") : ""].filter(Boolean).join(", ");
+  const face = [L("skin"), sp !== "dra" && L("hair") ? (L("cut") ? L("cut") + " " : "") + L("hair") : "", L("eyes"), sp !== "dra" && L("beard") !== "clean-shaven" ? L("beard") : ""].filter(Boolean).join(", ");
   const fr = [txt("allure") && "allure: " + txt("allure"), txt("visage") && "face: " + txt("visage"), txt("signe") && "distinctive detail: " + txt("signe"), txt("presence") && "bearing: " + txt("presence")].filter(Boolean);
   const notes = fr.length ? ` Player's notes (in French, follow them closely): ${fr.join(" ; ")}.` : "";
   const style = "Painterly digital illustration, high detail, warm candle-gold rim light with subtle amethyst-purple accents, Dungeons & Dragons character art.";
@@ -1337,7 +1337,7 @@ function computeSheet() {
       if (sh) { out.ac += 2; out.acN += " + bouclier (+2)"; }
     } else { out.ac = K.ac(dex, con, wis); out.acN = K.acN; }
   }
-  out.init = dex; out.speed = SPEED[sp] || "9 m"; out.size = HEIGHT[sp] && Object.keys(HEIGHT[sp]).length > 1 ? (state.a.hcat === "P" ? "Petite" : "Moyenne") : (SIZE[sp] || "Moyenne");
+  out.init = dex; out.speed = SPEED[sp] || "9 m"; out.size = HEIGHT[sp] ? ((HEIGHT[sp][state.a.hcat] ? state.a.hcat : Object.keys(HEIGHT[sp])[0]) === "P" ? "Petite" : "Moyenne") : (SIZE[sp] || "Moyenne");
   const capeS = state.sh.eqMode === "start" && ensureSt().a === "robe-cape" ? 1 : 0;
   out.saves = ABIL.map(a => ({n:a, p:SAVES[c].includes(a), m:modOf(a) + (SAVES[c].includes(a) ? P : 0) + capeS}));
   out.attacks = attackList(c).map(([n, t, d, ty, pf]) => {
