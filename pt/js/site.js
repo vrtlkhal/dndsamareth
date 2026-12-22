@@ -658,7 +658,7 @@ function renderSteps() {
   const st1 = !!(c && sp && state.a.genre && state.bg && (!LINEAGE[sp] || state.sh.lin));
   const st2 = 27 - spent() === 0 && !!state.bg && (state.mode === "111" || (state.slots[0] && state.slots[1]));
   const st3 = !!K && state.sh.skills.length >= K.n && (!SPSKILL[sp] || state.sh.spSkill) && (!K.exp || state.sh.exp.length >= K.exp) && (!K.ma || state.sh.mastery);
-  const sm = c && spellMax(c); let st4 = !!c; if (sm) { const pk = spellPick(c); st4 = pk.c.length >= sm.c && pk.l.length >= sm.l; }
+  const sm = c && spellMax(c); let st4 = !!c; if (sm) { const pk = spellPick(c); st4 = pk.c.length >= sm.c && pk.l.length >= sm.l; } if (c === "occ" && !state.sh.inv) st4 = false; if (miCls()) { const m = miPick(); if (m.c.length < 2 || m.l.length < 1) st4 = false; }
   const g = state.sh.st || {}; const st7 = !!(g.m && g.r && g.a && g.g && g.s) && stCost() <= START_PO;
   const L = [["1", "Escolhas", st1], ["2", "Atributos", st2], ["3", "Perícias", st3], ["4", "Magias", st4, c && !sm ? "nenhuma" : null], ["5", "Passado", null, "opcional"], ["6", "Aparência", null, "opcional"], ["7", "Equipamento", st7]];
   nav.replaceChildren(...L.map(([n, t, ok, alt]) => el("a", {href:"#st-" + n, class:ok ? "done" : ok === null ? "opt" : "", onclick:e => { e.preventDefault(); const h = document.getElementById("st-" + n); if (h) h.scrollIntoView({block:"start"}); }}, el("b", {text:n}), el("span", {text:t}), el("small", {text:alt || (ok ? "fait" : "a fazer")}))));
@@ -965,7 +965,7 @@ function missingList() {
   if (!state.bg) M.push(["L'historique", "caracteristiques"]);
   if (LINEAGE[sp] && !state.sh.lin) M.push([LINEAGE[sp].t, "caracteristiques"]);
   if (toolChoice() && !(state.sh.tool || "").trim()) M.push(["A ferramenta ou o instrumento do antecedente", "caracteristiques"]);
-  const left = 27 - spent(); if (left > 0) M.push([`${left} point${left > 1 ? "s" : ""} de atributo para gastar`, "caracteristiques"]);
+  const left = 27 - spent(); if (left > 0) M.push([`${left} ponto${left > 1 ? "s" : ""} de atributo para gastar`, "caracteristiques"]);
   if (state.bg && state.mode !== "111" && !(state.slots[0] && state.slots[1])) M.push(["O bônus do antecedente (+2 e +1)", "caracteristiques"]);
   if (K) {
     if (state.sh.skills.length < K.n) M.push([`${K.n - state.sh.skills.length} perícia${K.n - state.sh.skills.length > 1 ? "s" : ""} de classe`, "caracteristiques"]);
@@ -989,7 +989,7 @@ function missingList() {
       if (!kitMelee(c) && !state.sh.wMelee) M.push(["Uma arma corpo a corpo", "caracteristiques"]);
       if (!kitRange(c) && !state.sh.wRange) M.push(["Uma arma à distância", "caracteristiques"]);
     }
-    const sm = spellMax(c);
+    if (c === "occ" && !state.sh.inv) M.push(["A invocação mística", "caracteristiques"]); if (miCls()) { const m0 = miPick(); if (m0.c.length < 2 || m0.l.length < 1) M.push(["As magias do talento " + BACKGROUNDS[state.bg].f, "caracteristiques"]); } const sm = spellMax(c);
     if (sm) { const pk = spellPick(c); if (pk.c.length < sm.c) M.push([`${sm.c - pk.c.length} magia${sm.c - pk.c.length > 1 ? "s" : ""} truque${sm.c - pk.c.length > 1 ? "s" : ""}`, "caracteristiques"]); if (pk.l.length < sm.l) M.push([`${sm.l - pk.l.length} magia${sm.l - pk.l.length > 1 ? "s" : ""} de nível 1`, "caracteristiques"]); }
   }
   return M;
@@ -1052,7 +1052,7 @@ function buildSummary() {
     if (state.sh.mastery) L.push("Maestria de arma: " + state.sh.mastery);
     L.push("Equipamento: " + S.eq);
     const PR = buildPrompts(); if (PR) { L.push(""); L.push("PROMPTS DE ILUSTRAÇÃO (para o Mestre do Jogo)"); L.push("Rosto: " + PR.face); L.push("Retrato de corpo inteiro: " + PR.body); }
-    if (S.spells) { if (S.spell.ca) L.push("Truques: " + (S.spells.c.join(", ") || "a escolher")); L.push((S.spells.book ? "Grimório: " : "Magias de nível 1: ") + (S.spells.l.join(", ") || "a escolher")); }
+    if (S.linSp && S.linSp.length) L.push("Magias de linhagem: " + S.linSp.join(", ")); if (S.mi) L.push(S.feat + ": " + (S.mi.c.concat(S.mi.l).join(", ") || "a escolher")); if (S.invoc) L.push("Invocação mística: " + S.invoc[0]); if (S.spells) { if (S.spell.ca) L.push("Truques: " + (S.spells.c.join(", ") || "a escolher")); L.push((S.spells.book ? "Grimório: " : "Magias de nível 1: ") + (S.spells.l.join(", ") || "a escolher")); }
   }
   return L.join("\n");
 }
@@ -1278,6 +1278,12 @@ const SPELL_SEL = {
   rod:{c:[], l:["Marca do Caçador","Curar Ferimentos","Constrição","Golpe Constritor","Bom Fruto","Amizade Animal"]}};
 Object.entries(SPELL_SEL).forEach(([k, v]) => { ["c", "l"].forEach(t => { const bad = v[t].filter(n => !SPELLS[k][t].includes(n)); if (bad.length) console.warn("Magia fora da lista", k, bad); SPELLS[k][t] = v[t]; }); });
 const spellPick = c => { const S = state.sh.spells = state.sh.spells || {}, o = S[c] = S[c] || {}; o.c = o.c || []; o.l = o.l || []; return o; };
+const MI_CLS = {aco:"clr", gui:"dru", sag:"mag"};
+const LIN_SP = {elf:[["Globos de Luz"],["Prestidigitação"],["Arte Druídica"]], gno:[["Ilusão Menor"],["Consertar","Prestidigitação"]], tie:[["Rajada de Veneno"],["Toque Arrepiante"],["Raio de Fogo"]]};
+const INVOC = [["Armadura de Sombras","você lança armadura arcana em si mesma sem gastar espaço (CA 13 + Des)"],["Mente Sobrenatural","vantagem nos testes de resistência de Constituição para manter a concentração"],["Pacto da Corrente","convocar familiar sem gastar espaço, com formas especiais; o familiar pode atacar no seu lugar"],["Pacto da Lâmina","você conjura uma arma de pacto corpo a corpo, Carisma para o ataque e o dano"],["Pacto do Tomo","um livro com 3 truques e 2 rituais de nível 1 de qualquer classe, a escolher com o Mestre do Jogo"]];
+const miCls = () => MI_CLS[state.bg] || "";
+const miPick = () => { const o = state.sh.mi = state.sh.mi || {}; o.c = o.c || []; o.l = o.l || []; return o; };
+const linSpells = () => { const sp = curSp(), L = LINEAGE[sp], T = LIN_SP[sp]; if (!L || !T) return []; const i = L.o.indexOf(state.sh.lin); return i >= 0 && T[i] ? T[i] : []; };
 const spellMax = c => { const K = KIT[c]; return K && K.sp ? {c:K.sp[1], l:(SPELLS[c] && SPELLS[c].book) || K.sp[2]} : null; };
 state.sh = Object.assign({cls:"", sp:"", skills:[], spSkill:"", exp:[], lang:"", mastery:"", eqMode:"start", cart:{}, spells:{}}, state.sh || {});
 state.sh.eqMode = "start"; ensureSt();
@@ -1350,7 +1356,7 @@ function computeSheet() {
   out.eq = state.sh.eqMode === "start" ? stText(c) : state.sh.eqMode === "buy" ? cartText(c) : kitEqText(c); out.arm = K.arm;
   if (state.sh.eqMode === "start") { out.purse = Math.max(0, stPurse()); const U = ST_U.find(x => x.id === ensureSt().u); out.unc = ensureSt().a === "robe-cape" ? "Manto de Proteção: +1 na CA e nos testes de resistência (link)" : U ? U.n + ": " + U.d : ""; }
   const sm = spellMax(c);
-  if (sm) { const pk = spellPick(c); out.spells = {c:pk.c.slice(), l:pk.l.slice(), book:!!(SPELLS[c] && SPELLS[c].book)}; } out.feat = state.bg ? BACKGROUNDS[state.bg].f : "";
+  if (sm) { const pk = spellPick(c); out.spells = {c:pk.c.slice(), l:pk.l.slice(), book:!!(SPELLS[c] && SPELLS[c].book)}; } out.linSp = linSpells(); if (miCls()) { const m = miPick(); out.mi = {c:m.c.slice(), l:m.l.slice()}; } if (c === "occ") out.invoc = state.sh.inv ? INVOC.find(x => x[0] === state.sh.inv) : null; out.feat = state.bg ? BACKGROUNDS[state.bg].f : "";
   out.tool = state.bg ? (toolChoice() && state.sh.tool ? state.sh.tool : BACKGROUNDS[state.bg].o) : "";
   out.lin = state.sh.lin || "";
   out.langs = langsOf(c, sp);
@@ -1474,6 +1480,7 @@ function renderSpells() {
   const box = $("#spells"); if (!box) return; box.replaceChildren();
   const c = curCls(), sm = c && spellMax(c);
   if (!c) { box.append(el("p", {class:"empty", text:"Escolha primeiro uma classe (etapa 1)."})); return; }
+  renderSpellExtras(box, c);
   if (!sm) { box.append(el("p", {class:"empty", text:`${CLASSES[c].n}: sem magias no nível 1.`})); return; }
   const L = SPELLS[c], pk = spellPick(c);
   pk.c = pk.c.filter(n => L.c.includes(n)).slice(0, sm.c); pk.l = pk.l.filter(n => L.l.includes(n)).slice(0, sm.l);
@@ -1492,6 +1499,28 @@ function renderSpells() {
   if (L.note) box.append(el("p", {class:"empty", style:"margin-top:10px", text:L.note}));
 }
 
+function renderSpellExtras(box, c) {
+  const re = () => { save(); renderSpells(); renderSheet(); refreshSummary(); };
+  const ls = linSpells();
+  if (ls.length) box.append(el("p", {}, el("b", {text:"Magias da sua linhagem"}), ": " + ls.join(", ") + ". Sempre conhecidas, além das da sua classe."));
+  if (c === "occ") {
+    box.append(el("p", {style:"margin-top:10px"}, el("b", {text:"Invocação mística: escolha 1"}), " (" + (state.sh.inv ? 1 : 0) + " / 1). Um poder permanente."));
+    const w = pills(INVOC.map(x => x[0]), state.sh.inv ? [state.sh.inv] : [], 1, n => { state.sh.inv = state.sh.inv === n ? "" : n; re(); }); w.classList.add("splist"); box.append(w);
+    const d = INVOC.find(x => x[0] === state.sh.inv); if (d) box.append(el("p", {class:"empty", text:d[0] + ": " + d[1] + "."}));
+  }
+  const k = miCls();
+  if (k && SPELLS[k]) {
+    const m = miPick(), L = SPELLS[k];
+    m.c = m.c.filter(n => L.c.includes(n)).slice(0, 2); m.l = m.l.filter(n => L.l.includes(n)).slice(0, 1);
+    const tg = (arr, max) => n => { const st = new Set(m[arr]); if (st.has(n)) st.delete(n); else if (st.size < max) st.add(n); else { toast(`${max} no máximo`); return; } m[arr] = [...st]; re(); };
+    box.append(el("p", {style:"margin-top:14px"}, el("b", {text:BACKGROUNDS[state.bg].f}), ": o talento do seu antecedente. 2 truques e 1 magia de nível 1 desta lista; a magia de nível 1 pode ser lançada uma vez por descanso longo sem gastar espaço."));
+    box.append(el("p", {}, el("b", {text:`Truques: escolha 2`}), ` (${m.c.length} / 2).`));
+    const w1 = pills(L.c, m.c, 2, tg("c", 2)); w1.classList.add("splist"); box.append(w1);
+    box.append(el("p", {style:"margin-top:10px"}, el("b", {text:`Magias de nível 1: escolha 1`}), ` (${m.l.length} / 1).`));
+    const w2 = pills(L.l, m.l, 1, tg("l", 1)); w2.classList.add("splist"); box.append(w2);
+  }
+  if (ls.length || c === "occ" || k) box.append(el("hr", {style:"margin:16px 0;border:0;border-top:1px solid rgba(201,162,74,.3)"}));
+}
 function pills(list, chosen, max, onToggle, disabled = []) {
   const wrap = el("div", {class:"options", style:"grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"});
   list.forEach(n => {
@@ -1596,7 +1625,7 @@ function buildSheet(box) {
   g.append(card("Testes de resistência", sv));
   const sk = el("ul", {class:"plain cols"}); S.skills.forEach(x => sk.append(el("li", {text:`${x.e ? "◆ " : x.p ? "● " : "○ "}${x.n} ${sgn(x.m)}`})));
   g.append(card("Perícias (● proficiência, ◆ especialização)", sk));
-  if (S.spell) g.append(card("Magia", el("dl", {}, ...row("Atrib.", S.spell.a), ...row("CD das magias", String(S.spell.dd)), ...row("Ataque", S.spell.at), ...row("Truques", String(S.spell.ca)), ...row("Magias preparadas", String(S.spell.pr)), ...row("Espaços", S.spell.sl + " de nível 1" + (S.spell.note ? " (" + S.spell.note + ")" : ""))), ...(S.spells ? [el("dl", {}, ...(S.spell.ca ? row("Truques", S.spells.c.join(", ") || "a escolher (etapa 4)") : []), ...row(S.spells.book ? "Grimório" : "Nível 1", S.spells.l.join(", ") || "a escolher (etapa 4)"))] : [])));
+  if (S.spell) g.append(card("Magia", el("dl", {}, ...row("Atrib.", S.spell.a), ...row("CD das magias", String(S.spell.dd)), ...row("Ataque", S.spell.at), ...row("Truques", String(S.spell.ca)), ...row("Magias preparadas", String(S.spell.pr)), ...row("Espaços", S.spell.sl + " de nível 1" + (S.spell.note ? " (" + S.spell.note + ")" : ""))), ...(S.spells ? [el("dl", {}, ...(S.spell.ca ? row("Truques", S.spells.c.join(", ") || "a escolher (etapa 4)") : []), ...row(S.spells.book ? "Grimório" : "Nível 1", S.spells.l.join(", ") || "a escolher (etapa 4)"))] : []), ...((S.linSp && S.linSp.length) || S.mi || S.invoc ? [el("dl", {}, ...(S.linSp && S.linSp.length ? row("Linhagem", S.linSp.join(", ")) : []), ...(S.mi ? row(S.feat, S.mi.c.concat(S.mi.l).join(", ") || "a escolher (etapa 4)") : []), ...(S.invoc ? row("Invocação", S.invoc[0]) : []))] : [])));
   g.append(card("Equipamento e proficiências", el("dl", {}, ...row("Equipamento", S.eq), ...(S.unc ? row("Objeto incomum", S.unc) : []), ...row("Objeto pessoal", "entregue pelo Mestre do Jogo depois do envio"), ...row("Armaduras", S.arm), ...row("Ferramenta", S.tool), ...row("Idiomas", S.langs))));
   const ft = el("ul"); [...CLASSES[S.c].l1, "Talento de origem: " + S.feat, ...(S.sp === "hum" ? ["Humano: um talento de origem adicional (a escolher com o Mestre do Jogo)"] : []), ...SPECIES[S.sp].t].forEach(t => ft.append(el("li", {text:t})));
   g.append(card("Características e traços", ft));
@@ -1896,7 +1925,7 @@ async function makePdf() {
     const wL = XW * .5 - 1.5, xR = X0 + wL + 3, wR = X1 - xR;
     pan(X0, 14, wL, 269, "Características, traços e talentos");
     ty = 25; const fl = (l, v) => { if (!v) return; font(F.rub, "normal", 7.2, VIO); doc.text(C(l), X0 + 3, ty); ty += 4; font(F.body, "normal", 8.8, INKD); doc.splitTextToSize(C(v), wL - 6).forEach(s0 => { doc.text(s0, X0 + 3, ty); ty += 3.9; }); ty += 2; };
-    if (full) { fl(`${clsN}, nível 1`, CLASSES[S.c].l1.join("; ")); fl("Talento de origem", S.feat + (S.sp === "hum" ? "; um talento de origem de humano, a escolher com o Mestre do Jogo" : "")); fl(spN + (S.lin ? " — " + S.lin : ""), SPECIES[S.sp].t.join("; ")); }
+    if (full) { fl(`${clsN}, nível 1`, CLASSES[S.c].l1.join("; ")); fl("Talento de origem", S.feat + (S.sp === "hum" ? "; um talento de origem de humano, a escolher com o Mestre do Jogo" : "")); fl(spN + (S.lin ? " — " + S.lin : ""), SPECIES[S.sp].t.join("; ") + (S.linSp && S.linSp.length ? "; magias de linhagem: " + S.linSp.join(", ") : "")); if (S.mi) { const ML = SPELLS[miCls()]; fl("Magias do talento", (S.mi.c.length ? S.mi.c.join(", ") : "2 a escolher entre " + ML.c.join(", ")) + " (truques); " + (S.mi.l.length ? S.mi.l.join(", ") : "1 a escolher entre " + ML.l.join(", ")) + " (nível 1, uma vez por descanso longo sem espaço)"); } if (S.c === "occ") fl("Invocação mística", S.invoc ? S.invoc[0] + ": " + S.invoc[1] : "1 a escolher entre " + INVOC.map(x => x[0]).join(", ")); }
     lab(X0 + 3, ty + 2, "Ganhos em jogo"); rules(X0, ty + 1, wL, 283 - ty - 1, 6.2);
     // Équipement
     const hEq = 168; pan(xR, 14, wR, hEq, "Equipamento");
@@ -1934,7 +1963,7 @@ async function makePdf() {
       }
     }
     if (S.spell && S.spell.sl) lab(X0 + 4, 83.2, `nív. 1 no início: ${S.spell.sl}`, 5);
-    const sp0 = S.spells ? (S.spells.c || []).map(n => ["0", n]).concat((S.spells.l || []).map(n => ["1", n])) : [];
+    const sp0 = (S.spells ? (S.spells.c || []).map(n => ["0", n]).concat((S.spells.l || []).map(n => ["1", n])) : []).concat((S.linSp || []).map(n => ["0", n + " (linhagem)"]), S.mi ? S.mi.c.map(n => ["0", n + " (talento)"]).concat(S.mi.l.map(n => ["1", n + " (talento, 1/descanso longo)"])) : []);
     const wS = XW / 2 - 1.5;
     [0, 1].forEach(k => {
       const x = X0 + k * (wS + 3); pan(x, 88, wS, 195, k ? "Magias (continuação)" : "Magias conhecidas e preparadas");

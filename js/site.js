@@ -660,7 +660,7 @@ function renderSteps() {
   const st1 = !!(c && sp && state.a.genre && state.bg && (!LINEAGE[sp] || state.sh.lin));
   const st2 = 27 - spent() === 0 && !!state.bg && (state.mode === "111" || (state.slots[0] && state.slots[1]));
   const st3 = !!K && state.sh.skills.length >= K.n && (!SPSKILL[sp] || state.sh.spSkill) && (!K.exp || state.sh.exp.length >= K.exp) && (!K.ma || state.sh.mastery);
-  const sm = c && spellMax(c); let st4 = !!c; if (sm) { const pk = spellPick(c); st4 = pk.c.length >= sm.c && pk.l.length >= sm.l; }
+  const sm = c && spellMax(c); let st4 = !!c; if (sm) { const pk = spellPick(c); st4 = pk.c.length >= sm.c && pk.l.length >= sm.l; } if (c === "occ" && !state.sh.inv) st4 = false; if (miCls()) { const m = miPick(); if (m.c.length < 2 || m.l.length < 1) st4 = false; }
   const g = state.sh.st || {}; const st7 = !!(g.m && g.r && g.a && g.g && g.s) && stCost() <= START_PO;
   const L = [["1", "Choix", st1], ["2", "Caractéristiques", st2], ["3", "Compétences", st3], ["4", "Sorts", st4, c && !sm ? "aucun" : null], ["5", "Passé", null, "facultatif"], ["6", "Apparence", null, "facultatif"], ["7", "Équipement", st7]];
   nav.replaceChildren(...L.map(([n, t, ok, alt]) => el("a", {href:"#st-" + n, class:ok ? "done" : ok === null ? "opt" : "", onclick:e => { e.preventDefault(); const h = document.getElementById("st-" + n); if (h) h.scrollIntoView({block:"start"}); }}, el("b", {text:n}), el("span", {text:t}), el("small", {text:alt || (ok ? "fait" : "à faire")}))));
@@ -991,7 +991,7 @@ function missingList() {
       if (!kitMelee(c) && !state.sh.wMelee) M.push(["Une arme de corps à corps", "caracteristiques"]);
       if (!kitRange(c) && !state.sh.wRange) M.push(["Une arme à distance", "caracteristiques"]);
     }
-    const sm = spellMax(c);
+    if (c === "occ" && !state.sh.inv) M.push(["La manifestation occulte", "caracteristiques"]); if (miCls()) { const m0 = miPick(); if (m0.c.length < 2 || m0.l.length < 1) M.push(["Les sorts du don " + BACKGROUNDS[state.bg].f, "caracteristiques"]); } const sm = spellMax(c);
     if (sm) { const pk = spellPick(c); if (pk.c.length < sm.c) M.push([`${sm.c - pk.c.length} sort${sm.c - pk.c.length > 1 ? "s" : ""} mineur${sm.c - pk.c.length > 1 ? "s" : ""}`, "caracteristiques"]); if (pk.l.length < sm.l) M.push([`${sm.l - pk.l.length} sort${sm.l - pk.l.length > 1 ? "s" : ""} de niveau 1`, "caracteristiques"]); }
   }
   return M;
@@ -1054,7 +1054,7 @@ function buildSummary() {
     if (state.sh.mastery) L.push("Botte d'arme : " + state.sh.mastery);
     L.push("Équipement : " + S.eq);
     const PR = buildPrompts(); if (PR) { L.push(""); L.push("PROMPTS D'ILLUSTRATION (pour le Maître du Jeu)"); L.push("Visage : " + PR.face); L.push("Portrait en pied : " + PR.body); }
-    if (S.spells) { if (S.spell.ca) L.push("Sorts mineurs : " + (S.spells.c.join(", ") || "à choisir")); L.push((S.spells.book ? "Grimoire : " : "Sorts de niveau 1 : ") + (S.spells.l.join(", ") || "à choisir")); }
+    if (S.linSp && S.linSp.length) L.push("Sorts de lignage : " + S.linSp.join(", ")); if (S.mi) L.push(S.feat + " : " + (S.mi.c.concat(S.mi.l).join(", ") || "à choisir")); if (S.invoc) L.push("Manifestation occulte : " + S.invoc[0]); if (S.spells) { if (S.spell.ca) L.push("Sorts mineurs : " + (S.spells.c.join(", ") || "à choisir")); L.push((S.spells.book ? "Grimoire : " : "Sorts de niveau 1 : ") + (S.spells.l.join(", ") || "à choisir")); }
   }
   return L.join("\n");
 }
@@ -1280,6 +1280,12 @@ const SPELL_SEL = {
   rod:{c:[], l:["Marque du chasseur","Soins","Enchevêtrement","Frappe piégeuse","Baies nourricières","Amitié avec les animaux"]}};
 Object.entries(SPELL_SEL).forEach(([k, v]) => { ["c", "l"].forEach(t => { const bad = v[t].filter(n => !SPELLS[k][t].includes(n)); if (bad.length) console.warn("Sort hors liste", k, bad); SPELLS[k][t] = v[t]; }); });
 const spellPick = c => { const S = state.sh.spells = state.sh.spells || {}, o = S[c] = S[c] || {}; o.c = o.c || []; o.l = o.l || []; return o; };
+const MI_CLS = {aco:"clr", gui:"dru", sag:"mag"};
+const LIN_SP = {elf:[["Lumières dansantes"],["Prestidigitation"],["Druidisme"]], gno:[["Illusion mineure"],["Réparation","Prestidigitation"]], tie:[["Bouffée de poison"],["Contact glacial"],["Trait de feu"]]};
+const INVOC = [["Armure d'ombres","lance armure de mage sur toi sans dépenser d'emplacement (CA 13 + Dex)"],["Esprit occulte","avantage aux jets de sauvegarde de Constitution pour maintenir ta concentration"],["Pacte de la chaîne","appel de familier sans emplacement, sous une forme spéciale ; le familier peut attaquer à ta place"],["Pacte de la lame","tu conjures une arme de pacte au corps à corps, Charisme pour l'attaque et les dégâts"],["Pacte du grimoire","un livre avec 3 sorts mineurs et 2 rituels de niveau 1 de n'importe quelle classe, à choisir avec le Maître du Jeu"]];
+const miCls = () => MI_CLS[state.bg] || "";
+const miPick = () => { const o = state.sh.mi = state.sh.mi || {}; o.c = o.c || []; o.l = o.l || []; return o; };
+const linSpells = () => { const sp = curSp(), L = LINEAGE[sp], T = LIN_SP[sp]; if (!L || !T) return []; const i = L.o.indexOf(state.sh.lin); return i >= 0 && T[i] ? T[i] : []; };
 const spellMax = c => { const K = KIT[c]; return K && K.sp ? {c:K.sp[1], l:(SPELLS[c] && SPELLS[c].book) || K.sp[2]} : null; };
 state.sh = Object.assign({cls:"", sp:"", skills:[], spSkill:"", exp:[], lang:"", mastery:"", eqMode:"start", cart:{}, spells:{}}, state.sh || {});
 state.sh.eqMode = "start"; ensureSt();
@@ -1352,7 +1358,7 @@ function computeSheet() {
   out.eq = state.sh.eqMode === "start" ? stText(c) : state.sh.eqMode === "buy" ? cartText(c) : kitEqText(c); out.arm = K.arm;
   if (state.sh.eqMode === "start") { out.purse = Math.max(0, stPurse()); const U = ST_U.find(x => x.id === ensureSt().u); out.unc = ensureSt().a === "robe-cape" ? "Cape de protection : +1 à la CA et aux jets de sauvegarde (lien)" : U ? U.n + " : " + U.d : ""; }
   const sm = spellMax(c);
-  if (sm) { const pk = spellPick(c); out.spells = {c:pk.c.slice(), l:pk.l.slice(), book:!!(SPELLS[c] && SPELLS[c].book)}; } out.feat = state.bg ? BACKGROUNDS[state.bg].f : "";
+  if (sm) { const pk = spellPick(c); out.spells = {c:pk.c.slice(), l:pk.l.slice(), book:!!(SPELLS[c] && SPELLS[c].book)}; } out.linSp = linSpells(); if (miCls()) { const m = miPick(); out.mi = {c:m.c.slice(), l:m.l.slice()}; } if (c === "occ") out.invoc = state.sh.inv ? INVOC.find(x => x[0] === state.sh.inv) : null; out.feat = state.bg ? BACKGROUNDS[state.bg].f : "";
   out.tool = state.bg ? (toolChoice() && state.sh.tool ? state.sh.tool : BACKGROUNDS[state.bg].o) : "";
   out.lin = state.sh.lin || "";
   out.langs = langsOf(c, sp);
@@ -1476,6 +1482,7 @@ function renderSpells() {
   const box = $("#spells"); if (!box) return; box.replaceChildren();
   const c = curCls(), sm = c && spellMax(c);
   if (!c) { box.append(el("p", {class:"empty", text:"Choisis d'abord une classe (étape 1)."})); return; }
+  renderSpellExtras(box, c);
   if (!sm) { box.append(el("p", {class:"empty", text:`${CLASSES[c].n} : pas de sorts au niveau 1.`})); return; }
   const L = SPELLS[c], pk = spellPick(c);
   pk.c = pk.c.filter(n => L.c.includes(n)).slice(0, sm.c); pk.l = pk.l.filter(n => L.l.includes(n)).slice(0, sm.l);
@@ -1494,6 +1501,28 @@ function renderSpells() {
   if (L.note) box.append(el("p", {class:"empty", style:"margin-top:10px", text:L.note}));
 }
 
+function renderSpellExtras(box, c) {
+  const re = () => { save(); renderSpells(); renderSheet(); refreshSummary(); };
+  const ls = linSpells();
+  if (ls.length) box.append(el("p", {}, el("b", {text:"Sorts de ton lignage"}), " : " + ls.join(", ") + ". Toujours connus, en plus de ceux de ta classe."));
+  if (c === "occ") {
+    box.append(el("p", {style:"margin-top:10px"}, el("b", {text:"Manifestation occulte : choisis-en 1"}), " (" + (state.sh.inv ? 1 : 0) + " / 1). Un pouvoir permanent."));
+    const w = pills(INVOC.map(x => x[0]), state.sh.inv ? [state.sh.inv] : [], 1, n => { state.sh.inv = state.sh.inv === n ? "" : n; re(); }); w.classList.add("splist"); box.append(w);
+    const d = INVOC.find(x => x[0] === state.sh.inv); if (d) box.append(el("p", {class:"empty", text:d[0] + " : " + d[1] + "."}));
+  }
+  const k = miCls();
+  if (k && SPELLS[k]) {
+    const m = miPick(), L = SPELLS[k];
+    m.c = m.c.filter(n => L.c.includes(n)).slice(0, 2); m.l = m.l.filter(n => L.l.includes(n)).slice(0, 1);
+    const tg = (arr, max) => n => { const st = new Set(m[arr]); if (st.has(n)) st.delete(n); else if (st.size < max) st.add(n); else { toast(`${max} au maximum`); return; } m[arr] = [...st]; re(); };
+    box.append(el("p", {style:"margin-top:14px"}, el("b", {text:BACKGROUNDS[state.bg].f}), " : le don de ton historique. 2 sorts mineurs et 1 sort de niveau 1 de cette liste ; le sort de niveau 1 se lance une fois par repos long sans emplacement."));
+    box.append(el("p", {}, el("b", {text:`Sorts mineurs : choisis-en 2`}), ` (${m.c.length} / 2).`));
+    const w1 = pills(L.c, m.c, 2, tg("c", 2)); w1.classList.add("splist"); box.append(w1);
+    box.append(el("p", {style:"margin-top:10px"}, el("b", {text:`Sorts de niveau 1 : choisis-en 1`}), ` (${m.l.length} / 1).`));
+    const w2 = pills(L.l, m.l, 1, tg("l", 1)); w2.classList.add("splist"); box.append(w2);
+  }
+  if (ls.length || c === "occ" || k) box.append(el("hr", {style:"margin:16px 0;border:0;border-top:1px solid rgba(201,162,74,.3)"}));
+}
 function pills(list, chosen, max, onToggle, disabled = []) {
   const wrap = el("div", {class:"options", style:"grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"});
   list.forEach(n => {
@@ -1598,7 +1627,7 @@ function buildSheet(box) {
   g.append(card("Jets de sauvegarde", sv));
   const sk = el("ul", {class:"plain cols"}); S.skills.forEach(x => sk.append(el("li", {text:`${x.e ? "◆ " : x.p ? "● " : "○ "}${x.n} ${sgn(x.m)}`})));
   g.append(card("Compétences (● maîtrise, ◆ expertise)", sk));
-  if (S.spell) g.append(card("Magie", el("dl", {}, ...row("Caract.", S.spell.a), ...row("DD des sorts", String(S.spell.dd)), ...row("Attaque", S.spell.at), ...row("Sorts mineurs", String(S.spell.ca)), ...row("Sorts préparés", String(S.spell.pr)), ...row("Emplacements", S.spell.sl + " de niveau 1" + (S.spell.note ? " (" + S.spell.note + ")" : ""))), ...(S.spells ? [el("dl", {}, ...(S.spell.ca ? row("Mineurs", S.spells.c.join(", ") || "à choisir (étape 4)") : []), ...row(S.spells.book ? "Grimoire" : "Niveau 1", S.spells.l.join(", ") || "à choisir (étape 4)"))] : [])));
+  if (S.spell) g.append(card("Magie", el("dl", {}, ...row("Caract.", S.spell.a), ...row("DD des sorts", String(S.spell.dd)), ...row("Attaque", S.spell.at), ...row("Sorts mineurs", String(S.spell.ca)), ...row("Sorts préparés", String(S.spell.pr)), ...row("Emplacements", S.spell.sl + " de niveau 1" + (S.spell.note ? " (" + S.spell.note + ")" : ""))), ...(S.spells ? [el("dl", {}, ...(S.spell.ca ? row("Mineurs", S.spells.c.join(", ") || "à choisir (étape 4)") : []), ...row(S.spells.book ? "Grimoire" : "Niveau 1", S.spells.l.join(", ") || "à choisir (étape 4)"))] : []), ...((S.linSp && S.linSp.length) || S.mi || S.invoc ? [el("dl", {}, ...(S.linSp && S.linSp.length ? row("Lignage", S.linSp.join(", ")) : []), ...(S.mi ? row(S.feat, S.mi.c.concat(S.mi.l).join(", ") || "à choisir (étape 4)") : []), ...(S.invoc ? row("Manifestation", S.invoc[0]) : []))] : [])));
   g.append(card("Équipement et maîtrises", el("dl", {}, ...row("Équipement", S.eq), ...(S.unc ? row("Objet peu commun", S.unc) : []), ...row("Objet personnel", "remis par le Maître du Jeu après l'envoi"), ...row("Armures", S.arm), ...row("Outil", S.tool), ...row("Langues", S.langs))));
   const ft = el("ul"); [...CLASSES[S.c].l1, "Don d'origine : " + S.feat, ...(S.sp === "hum" ? ["Humain : un don d'origine supplémentaire (à choisir avec le Maître du Jeu)"] : []), ...SPECIES[S.sp].t].forEach(t => ft.append(el("li", {text:t})));
   g.append(card("Capacités et traits", ft));
@@ -1898,7 +1927,7 @@ async function makePdf() {
     const wL = XW * .5 - 1.5, xR = X0 + wL + 3, wR = X1 - xR;
     pan(X0, 14, wL, 269, "Capacités, traits et dons");
     ty = 25; const fl = (l, v) => { if (!v) return; font(F.rub, "normal", 7.2, VIO); doc.text(C(l), X0 + 3, ty); ty += 4; font(F.body, "normal", 8.8, INKD); doc.splitTextToSize(C(v), wL - 6).forEach(s0 => { doc.text(s0, X0 + 3, ty); ty += 3.9; }); ty += 2; };
-    if (full) { fl(`${clsN}, niveau 1`, CLASSES[S.c].l1.join(" ; ")); fl("Don d'origine", S.feat + (S.sp === "hum" ? " ; un don d'origine d'humain, à choisir avec le Maître du Jeu" : "")); fl(spN + (S.lin ? " — " + S.lin : ""), SPECIES[S.sp].t.join(" ; ")); }
+    if (full) { fl(`${clsN}, niveau 1`, CLASSES[S.c].l1.join(" ; ")); fl("Don d'origine", S.feat + (S.sp === "hum" ? " ; un don d'origine d'humain, à choisir avec le Maître du Jeu" : "")); fl(spN + (S.lin ? " — " + S.lin : ""), SPECIES[S.sp].t.join(" ; ") + (S.linSp && S.linSp.length ? " ; sorts de lignage : " + S.linSp.join(", ") : "")); if (S.mi) { const ML = SPELLS[miCls()]; fl("Sorts du don", (S.mi.c.length ? S.mi.c.join(", ") : "2 à choisir parmi " + ML.c.join(", ")) + " (mineurs) ; " + (S.mi.l.length ? S.mi.l.join(", ") : "1 à choisir parmi " + ML.l.join(", ")) + " (niveau 1, une fois par repos long sans emplacement)"); } if (S.c === "occ") fl("Manifestation occulte", S.invoc ? S.invoc[0] + " : " + S.invoc[1] : "1 à choisir parmi " + INVOC.map(x => x[0]).join(", ")); }
     lab(X0 + 3, ty + 2, "Gagnés en jeu"); rules(X0, ty + 1, wL, 283 - ty - 1, 6.2);
     // Équipement
     const hEq = 168; pan(xR, 14, wR, hEq, "Équipement");
@@ -1936,7 +1965,7 @@ async function makePdf() {
       }
     }
     if (S.spell && S.spell.sl) lab(X0 + 4, 83.2, `niv. 1 au départ : ${S.spell.sl}`, 5);
-    const sp0 = S.spells ? (S.spells.c || []).map(n => ["0", n]).concat((S.spells.l || []).map(n => ["1", n])) : [];
+    const sp0 = (S.spells ? (S.spells.c || []).map(n => ["0", n]).concat((S.spells.l || []).map(n => ["1", n])) : []).concat((S.linSp || []).map(n => ["0", n + " (lignage)"]), S.mi ? S.mi.c.map(n => ["0", n + " (don)"]).concat(S.mi.l.map(n => ["1", n + " (don, 1/repos long)"])) : []);
     const wS = XW / 2 - 1.5;
     [0, 1].forEach(k => {
       const x = X0 + k * (wS + 3); pan(x, 88, wS, 195, k ? "Sorts (suite)" : "Sorts connus et préparés");
