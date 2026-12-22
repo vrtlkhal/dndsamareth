@@ -1288,7 +1288,7 @@ if (state.sh.wBase && !state.sh.wMelee) { state.sh.wMelee = state.sh.wBase; dele
 function baseGuess() { return null; }
 const curCls = () => state.sh.cls || (baseGuess() || {}).c || "";
 const curSp = () => state.sh.sp || (baseGuess() || {}).sp || "";
-const bgSkills = () => state.bg ? BACKGROUNDS[state.bg].s.split(" et ") : [];
+const bgSkills = () => state.bg ? BACKGROUNDS[state.bg].s.split(/ et | e /) : [];
 const sgn = n => (n >= 0 ? "+" : "") + n;
 const scoreOf = i => state.stats[i] + bonusFor(i);
 const modOf = name => Math.floor((scoreOf(ABIL.indexOf(name)) - 10) / 2);
@@ -1340,7 +1340,7 @@ function computeSheet() {
       if (sh) { out.ac += 2; out.acN += " + bouclier (+2)"; }
     } else { out.ac = K.ac(dex, con, wis); out.acN = K.acN; }
   }
-  out.init = dex; out.speed = SPEED[sp] || "9 m"; out.size = HEIGHT[sp] ? ((HEIGHT[sp][state.a.hcat] ? state.a.hcat : Object.keys(HEIGHT[sp])[0]) === "P" ? "Petite" : "Moyenne") : (SIZE[sp] || "Moyenne");
+  out.init = dex; out.speed = (sp === "elf" && LINEAGE.elf.o.indexOf(state.sh.lin) === 2) ? "10,5 m" : (SPEED[sp] || "9 m"); out.size = HEIGHT[sp] ? ((HEIGHT[sp][state.a.hcat] ? state.a.hcat : Object.keys(HEIGHT[sp])[0]) === "P" ? "Petite" : "Moyenne") : (SIZE[sp] || "Moyenne");
   const capeS = state.sh.eqMode === "start" && ensureSt().a === "robe-cape" ? 1 : 0;
   out.saves = ABIL.map(a => ({n:a, p:SAVES[c].includes(a), m:modOf(a) + (SAVES[c].includes(a) ? P : 0) + capeS}));
   out.attacks = attackList(c).map(([n, t, d, ty, pf]) => {
@@ -1905,8 +1905,8 @@ async function makePdf() {
     lab(xR + 3, 24, "Objet"); lab(xR + wR - 22, 24, "Qté", 6.4, "center"); lab(xR + wR - 9, 24, "Poids", 6.4, "center");
     const items = full && S.eq ? S.eq.split(/,\s*|;\s*| et (?=\d)/).map(s0 => s0.trim()).filter(Boolean).filter(t0 => !/^bourse/.test(t0)) : [];
     if (full) items.push("Objet personnel (remis par le Maître du Jeu) :");
-    const WT = [[/carquois de 20 fl/i,1],[/étui de 20 carreaux/i,1.25],[/^dague/i,.5],[/arc court/i,1],[/arc long/i,1],[/masse d'armes/i,2],[/maillet d'armes/i,5],[/arbalète légère/i,2.5],[/arbalète lourde/i,9],[/arbalète de poing/i,1.5],[/bâton/i,2],[/gourdin/i,1],[/lance/i,1.5],[/javeline/i,1],[/hachette/i,1],[/faucille/i,1],[/épée courte/i,1],[/rapière/i,1],[/cimeterre/i,1.5],[/épée longue/i,1.5],[/épée à deux mains/i,3],[/hache d'armes/i,2],[/hache à deux mains/i,3.5],[/marteau de guerre/i,2.5],[/morgenstern/i,2],[/fléau/i,1],[/hallebarde/i,3],[/chemise de mailles/i,10],[/cotte de mailles/i,27.5],[/armure de cuir clouté/i,6.5],[/armure de cuir/i,5],[/cuirasse/i,10],[/bouclier/i,3],[/^robe/i,2],[/vêtements/i,2],[/sac à dos/i,2.5],[/besace/i,.5],[/potions? de guérison/i,.25]];
-    const EST = [[/bottes/i,1],[/gants|gantelets|mitaines/i,.5]];
+    const WT = [[/carquois de 20 fl|aljava com 20 fl/i,1],[/étui de 20 carreaux|estojo com 20 virotes/i,1.25],[/^dague|^adaga/i,.5],[/arc court|arco curto/i,1],[/arc long|arco longo/i,1],[/masse d'armes|^maça/i,2],[/maillet d'armes|malho/i,5],[/arbalète légère|besta leve/i,2.5],[/arbalète lourde|besta pesada/i,9],[/arbalète de poing|besta de mão/i,1.5],[/bâton|bordão/i,2],[/gourdin|clava/i,1],[/lance|lança/i,1.5],[/javeline|azagaia/i,1],[/hachette|machadinha/i,1],[/faucille|foice/i,1],[/épée courte|espada curta/i,1],[/rapière|rapieira/i,1],[/cimeterre|cimitarra/i,1.5],[/épée longue|espada longa/i,1.5],[/épée à deux mains|espada grande/i,3],[/hache d'armes|machado de batalha/i,2],[/hache à deux mains|machado grande/i,3.5],[/marteau de guerre|martelo de guerra/i,2.5],[/morgenstern/i,2],[/fléau|mangual/i,1],[/hallebarde|alabarda/i,3],[/chemise de mailles|camisão de malha/i,10],[/cotte de mailles|cota de malha/i,27.5],[/armure de cuir clouté|couro batido/i,6.5],[/armure de cuir|armadura de couro/i,5],[/cuirasse|peitoral/i,10],[/bouclier|escudo/i,3],[/^robe|^túnica/i,2],[/vêtements|roupas/i,2],[/sac à dos|mochila/i,2.5],[/besace|bolsa a tiracolo/i,.5],[/potions? de guérison|poç(ão|ões) de cura/i,.25]];
+    const EST = [[/bottes|botas/i,1],[/gants|gantelets|mitaines|luvas|manoplas|mitenes/i,.5]];
     const kgf = x => String(Math.round(x * 100) / 100).replace(".", ",");
     let tot = 0, anyEst = false;
     const wOf = t => { const q = parseInt(t, 10) || 1; for (const [re, w] of WT) if (re.test(t)) return [q, w * q, false]; for (const [re, w] of EST) if (re.test(t)) return [q, w * q, true]; return [q, null, false]; };
