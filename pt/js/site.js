@@ -1900,11 +1900,16 @@ async function makePdf() {
     lab(X0 + 3, ty + 2, "Ganhos em jogo"); rules(X0, ty + 1, wL, 283 - ty - 1, 6.2);
     // Équipement
     const hEq = 168; pan(xR, 14, wR, hEq, "Equipamento");
-    if (full) { const fo = S.abil[0].v, kg = x => String(Math.round(x * 10) / 10).replace(".", ","); lab(xR + 3, 14 + hEq - 3.2, `Carga máx.: ${kg(fo * 7.5)} kg · levantar: ${kg(fo * 15)} kg`, 6.2); }
     lab(xR + 3, 24, "Objeto"); lab(xR + wR - 22, 24, "Qtd.", 6.4, "center"); lab(xR + wR - 9, 24, "Peso", 6.4, "center");
     const items = full && S.eq ? S.eq.split(/,\s*|;\s*| e (?=\d)/).map(s0 => s0.trim()).filter(Boolean).filter(t0 => !/^bolsa/.test(t0)) : [];
     if (full) items.push("Objeto pessoal (entregue pelo Mestre do Jogo):");
-    for (let r = 0, yy = 30.5; yy < 14 + hEq - (full ? 9 : 3); r++, yy += 6) { doc.setDrawColor(...RUL); doc.line(xR + 2, yy + 1.4, xR + wR - 2, yy + 1.4); if (items[r]) val(xR + 3, yy, items[r], fit(items[r], wR - 32, 8.6)); }
+    const WT = [[/carquois de 20 fl/i,1],[/étui de 20 carreaux/i,1.25],[/^dague/i,.5],[/arc court/i,1],[/arc long/i,1],[/masse d'armes/i,2],[/maillet d'armes/i,5],[/arbalète légère/i,2.5],[/arbalète lourde/i,9],[/arbalète de poing/i,1.5],[/bâton/i,2],[/gourdin/i,1],[/lance/i,1.5],[/javeline/i,1],[/hachette/i,1],[/faucille/i,1],[/épée courte/i,1],[/rapière/i,1],[/cimeterre/i,1.5],[/épée longue/i,1.5],[/épée à deux mains/i,3],[/hache d'armes/i,2],[/hache à deux mains/i,3.5],[/marteau de guerre/i,2.5],[/morgenstern/i,2],[/fléau/i,1],[/hallebarde/i,3],[/chemise de mailles/i,10],[/cotte de mailles/i,27.5],[/armure de cuir clouté/i,6.5],[/armure de cuir/i,5],[/cuirasse/i,10],[/bouclier/i,3],[/^robe/i,2],[/vêtements/i,2],[/sac à dos/i,2.5],[/besace/i,.5],[/potions? de guérison/i,.25]];
+    const EST = [[/bottes/i,1],[/gants|gantelets|mitaines/i,.5]];
+    const kgf = x => String(Math.round(x * 100) / 100).replace(".", ",");
+    let tot = 0, anyEst = false;
+    const wOf = t => { const q = parseInt(t, 10) || 1; for (const [re, w] of WT) if (re.test(t)) return [q, w * q, false]; for (const [re, w] of EST) if (re.test(t)) return [q, w * q, true]; return [q, null, false]; };
+    for (let r = 0, yy = 30.5; yy < 14 + hEq - (full ? 9 : 3); r++, yy += 6) { doc.setDrawColor(...RUL); doc.line(xR + 2, yy + 1.4, xR + wR - 2, yy + 1.4); if (items[r]) { val(xR + 3, yy, items[r], fit(items[r], wR - 32, 8.6)); if (full && !/^Objet personnel/.test(items[r])) { const [q, w, e] = wOf(items[r]); val(xR + wR - 22, yy, String(q), 8.6, "center"); if (w != null) { tot += w; anyEst = anyEst || e; val(xR + wR - 9, yy, (e ? "~" : "") + kgf(w), 8, "center"); } } } }
+    if (full) { const fo = S.abil[0].v, kg = x => String(Math.round(x * 10) / 10).replace(".", ","); lab(xR + 3, 14 + hEq - 3.2, `Carregado: ${anyEst ? "aprox. " : ""}${kgf(tot)} kg · carga máx.: ${kg(fo * 7.5)} kg · levantar: ${kg(fo * 15)} kg`, 5.8); }
     doc.setDrawColor(...RUL); doc.line(xR + wR - 28, 26, xR + wR - 28, 14 + hEq - (full ? 8 : 2)); doc.line(xR + wR - 16, 26, xR + wR - 16, 14 + hEq - (full ? 8 : 2));
     const yBo = 14 + hEq + 3; pan(xR, yBo, wR, 34, "Bolsa"); lab(xR + 3, yBo + 10, full && S.purse != null ? `Resta depois das compras: ${S.purse} po (de 150)` : "Peças de ouro", 6.4); doc.setDrawColor(...RUL); doc.roundedRect(xR + 3, yBo + 12, wR - 6, 19.5, 1.2, 1.2);
     for (let k = 1; k < 4; k++) doc.line(xR + 5, yBo + 12 + k * 4.9, xR + wR - 5, yBo + 12 + k * 4.9);
