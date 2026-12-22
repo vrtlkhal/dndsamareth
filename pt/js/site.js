@@ -790,7 +790,7 @@ on("#resetStats", "click", () => { state.stats = [8,8,8,8,8,8]; save(); renderSt
 
 /* ---------- Apparence et prompts d'illustration ---------- */
 const LOOK = [
-  ["age", "Idade aparente", [["Jovem adulto", "young adult"], ["No auge da vida", "in the prime of life"], ["Maduro, curtido", "middle-aged, weathered"], ["Idoso", "old"], ["Venerável", "venerable, ancient-looking"]]],
+  ["age", "Idade aparente", [["Jovem adulto", "young adult"], ["No auge da vida", "mature"], ["Maduro, curtido", "middle-aged, weathered"], ["Idoso", "old"], ["Venerável", "venerable, ancient-looking"]]],
   ["build", "Porte", [["Franzino", "slight and wiry"], ["Esguio", "slender"], ["Atlético", "athletic"], ["Atarracado", "stocky and broad"], ["Maciço", "massive and powerful"], ["Redondo", "round and sturdy"]]],
   ["skin", "Pele", sp => sp === "dra" ? [["Escamas vermelhas", "red scales"], ["Escamas azuis", "blue scales"], ["Escamas verdes", "green scales"], ["Escamas negras", "black scales"], ["Escamas brancas", "white scales"], ["Escamas de ouro", "gold scales"], ["Escamas de prata", "silver scales"], ["Escamas de bronze", "bronze scales"], ["Escamas de cobre", "copper scales"], ["Escamas de latão", "brass scales"]]
       : sp === "tie" ? [["Vermelho escuro", "deep red skin"], ["Violeta", "violet skin"], ["Azul crepúsculo", "dusky blue skin"], ["Cinza cinzento", "ash-grey skin"], ["Tom humano", "human-toned skin"]]
@@ -829,13 +829,13 @@ function gearForPrompt(S) {
   const c = S.c, buy = state.sh.eqMode === "buy", cart = state.sh.cart || {};
   let w = "", a = "", sh = false;
   if (state.sh.eqMode === "start") {
-    const g = ensureSt(), EN = {vetements:"sturdy wool traveling clothes and a hooded cloak", cuir:"boiled leather armor", chem:"a chain shirt worn under a tabard", "robe-cape":"a scholar's long robe under a cloak with faint violet runes"};
+    const g = ensureSt(), EN = {vetements:"sturdy wool traveling clothes and a hooded cloak", cuir:"boiled leather armor", chem:"a chain shirt with a dark red tabard over it", "robe-cape":"a scholar's long robe under a cloak with faint violet runes"};
     const GEN = {"g-cuir":"plain brown leather gloves", "g-fourr":"fur-lined fingerless mittens", "g-maille":"mail gauntlets", "g-cav":"long leather riding gloves", "g-nage":"dark leather gloves with faint wave-like engravings"};
     const BEN = {"b-elf":"soft elven boots of supple grey-green leather", "b-gel":"fur-lined boots with frost-white trim", "b-sept":"tall riding boots with silver buckles"};
     w = [g.m && ITEM_EN[g.m], g.r && ITEM_EN[g.r] && ITEM_EN[g.r] + " slung on the back"].filter(Boolean).join(", with ");
     a = [EN[g.a], BEN[g.u] || {"b-fourr":"fur-lined winter boots", "b-cav":"tall leather riding boots", "b-ferr":"hobnailed boots with reinforced toes"}[g.b] || "worn leather traveling boots", GEN[g.u === "g-nage" ? "g-nage" : g.g], g.s === "besace" ? "a worn leather satchel across the body" : g.s === "sac-dos" ? "a canvas backpack with a bedroll" : ""].filter(Boolean).join(", ");
     const af = [EN[g.a], g.s === "besace" ? "a worn leather satchel across the body" : g.s === "sac-dos" ? "a canvas backpack with a bedroll" : ""].filter(Boolean).join(", ");
-    return {w, a, af, sh:false};
+    return {w, a, af, ar:(ITEM[g.a] && ITEM[g.a].kind === "armor") ? EN[g.a] : "", sh:false};
   }
   if (buy) { const wi = WEAPONS.find(x => cart[x[0]] > 0); w = wi ? ITEM_EN[wi[0]] : ""; const ai = ARMORS.filter(x => cart[x[0]] > 0 && armOk(c, ITEM[x[0]])).pop(); a = ai ? ITEM_EN[ai[0]] : ""; sh = cart.bouc > 0 && c !== "moi"; }
   else {
@@ -853,7 +853,7 @@ function refImgs() {
   const nm = id => (ITEM[id] && ITEM[id].n) || (ST_A.find(x => x.id === id) || ST_G.find(x => x.id === id) || ST_S.find(x => x.id === id) || ST_U.find(x => x.id === id) || {}).n || id;
   if (g.m) add(g.m, nm(g.m), ITEM_EN[g.m] || "the melee weapon");
   if (g.r) add(g.r, nm(g.r), ITEM_EN[g.r] || "the ranged weapon");
-  if (g.a) add(g.a, nm(g.a), "the outfit and cloak");
+  if (g.a) add(g.a, nm(g.a), ITEM[g.a] && ITEM[g.a].kind === "armor" ? "the armour" : "the outfit and cloak");
   if (g.u === "g-nage") add("g-nage", nm("g-nage"), "the gloves"); else if (g.g) add(g.g, nm(g.g), "the gloves");
   const bu = ST_U.find(x => x.id === g.u && x.r === "bottes");
   if (bu) add(bu.id, bu.n, "the boots"); else add("bottes", (ST_B.find(x => x.id === g.b) || ST_B[0]).n, "the boots");
@@ -865,17 +865,18 @@ function buildPrompts() {
   const sp = S.sp, L = k => lookEn(k, sp), G = gearForPrompt(S);
   const lsp = LOOK_SP[sp] || "", kw = (m => m ? m.index : -1)(lsp.match(/ with |, /)), spc = kw > 0 ? lsp.slice(0, kw) + " " + (CLS_EN[S.c] || "") + lsp.slice(kw) : [lsp, CLS_EN[S.c]].filter(Boolean).join(" ");
   const who = [L("age"), L("build"), genreEn(), spc].filter(Boolean).join(" ").replace(/\s+/g, " ");
+  const wearTx = (gb, arm) => { if (!gb) return arm; if (/tabard/.test(gb)) return arm + " with " + gb + " worn over it"; const m = gb.match(/^(.*) and (a [^,]*cloak)$/); return m ? m[1] + " under " + arm + ", with " + m[2] + " over it" : gb + " under " + arm; };
   const face = [L("skin"), sp !== "dra" && L("hair") ? (L("cut") ? L("cut") + " " : "") + L("hair") : "", L("eyes"), sp !== "dra" && L("beard") !== "clean-shaven" ? L("beard") : ""].filter(Boolean).join(", ");
   const fr = [txt("allure") && "allure: " + txt("allure"), txt("visage") && "face: " + txt("visage"), txt("signe") && "distinctive detail: " + txt("signe"), txt("presence") && "bearing: " + txt("presence")].filter(Boolean);
   const notes = fr.length ? ` Player's notes (in French, follow them closely): ${fr.join("; ")}.` : "";
   const style = "Painterly digital illustration, high detail, warm candle-gold rim light with subtle amethyst-purple accents, Dungeons & Dragons character art. Physically and anatomically correct: natural body proportions, hands with five well-formed fingers, every weapon and object held with a real, natural grip and shown with its correct structure (no bent shafts, no floating or merged parts, strings and straps attached where they should be), cloth and hair falling with gravity, both feet planted on the ground with correct weight, consistent light and shadows.";
   const RI = refImgs(), refLine = RI.length ? ` The equipment must match the attached reference images exactly (shape, colours, materials, ornaments): ${RI.map((r, i) => "image " + (i + 1) + " = " + r.en).join(", ")}.` : "";
-  const p1 = `The same character as in the attached full-body image: same face, same features, same hair, same horns or ears, same clothes and colours. Fantasy character portrait, head and shoulders, of a ${who}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}. ${L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${(G.af || G.a) ? " with " + (G.af || G.a) + " visible at the shoulders" : ""}${L("colors") ? ", in " + L("colors") : ""}.${notes} ${style} Plain dark background. No text, no letters, no watermark.`;
+  const p1 = `The same character as in the attached full-body image: same face, same features, same hair, same horns, ears or tusks if any, same clothes and colours. Fantasy character portrait, head and shoulders, of ${/^[aeiou]/i.test(who) ? "an" : "a"} ${who}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}. ${"Wearing " + (L("garb") ? (G.ar ? wearTx(L("garb"), G.ar) : L("garb")) : (G.ar || "adventuring clothes"))}${G.af ? ", " + (G.ar ? G.af.replace(G.ar, "").replace(/^, /, "") : G.af) + " visible at the shoulders" : ""}${L("colors") ? ", in " + L("colors") : ""}.${notes} Painterly digital illustration, high detail, warm candle-gold rim light with subtle amethyst-purple accents, Dungeons & Dragons character art. Anatomically correct face and neck, natural proportions, consistent light and shadows. Plain dark background. No text, no letters, no watermark.`;
   const size = [txt("taille") && "height " + txt("taille"), txt("poids") && "weight " + txt("poids")].filter(Boolean).join(", ");
   const casting = /^casting/.test(L("pose") || "") && G.w && !G.sh, poseTx = casting ? "casting a spell" : (L("pose") || "standing");
   const focus = state.sh.eqMode === "start" && S.c !== "moi" ? "" : CLS_FOCUS[S.c];
   const hold = [G.w && (casting ? (([wm, ...wr]) => "holding " + wm + " in one hand, the other hand raised and glowing with a spell" + (wr.length ? ", with " + wr.join(", with ") : ""))(G.w.split(", with ")) : "holding " + G.w), G.sh && "a shield on the other arm", focus].filter(Boolean).join(", ");
-  const p2 = `Full-body fantasy character illustration of a ${who}${size ? " (" + size + ")" : ""}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}, ${poseTx}, entire figure visible from head to feet with a little space around it. ${G.a ? "Wearing " + (L("garb") ? L("garb") + " under " : "") + G.a : L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${L("colors") ? ", in " + L("colors") : ""}${hold ? ", " + hold : ""}.${refLine}${notes} ${style} Background: completely plain uniform light grey, no scenery, no ground shadow, so the character can be cut out cleanly (or a transparent background if available). No text, no letters, no logo, no watermark, no frame.`;
+  const p2 = `Full-body fantasy character illustration of ${/^[aeiou]/i.test(who) ? "an" : "a"} ${who}${size ? " (" + size + ")" : ""}${face ? ", " + face : ""}${L("expr") ? ", " + L("expr") + " expression" : ""}, ${poseTx}, entire figure visible from head to feet with a little space around it. ${G.a ? "Wearing " + (G.ar && L("garb") ? G.a.replace(G.ar, wearTx(L("garb"), G.ar)) : (L("garb") ? L("garb") + " under " : "") + G.a) : L("garb") ? "Wearing " + L("garb") : "Wearing adventuring clothes"}${L("colors") ? ", in " + L("colors") : ""}${hold ? ", " + hold : ""}.${refLine}${notes} ${style} Background: completely plain uniform light grey, no scenery, no ground shadow, so the character can be cut out cleanly (or a transparent background if available). No text, no letters, no logo, no watermark, no frame.`;
   return {face:p1, body:p2, refs:RI};
 }
 function renderPrompts() {
