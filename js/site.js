@@ -1902,11 +1902,12 @@ async function makePdf() {
     lab(X0 + 3, ty + 2, "Gagnés en jeu"); rules(X0, ty + 1, wL, 283 - ty - 1, 6.2);
     // Équipement
     const hEq = 168; pan(xR, 14, wR, hEq, "Équipement");
+    if (full) { const fo = S.abil[0].v, kg = x => String(Math.round(x * 10) / 10).replace(".", ","); lab(xR + 3, 14 + hEq - 3.2, `Charge max : ${kg(fo * 7.5)} kg · soulever : ${kg(fo * 15)} kg`, 6.2); }
     lab(xR + 3, 24, "Objet"); lab(xR + wR - 22, 24, "Qté", 6.4, "center"); lab(xR + wR - 9, 24, "Poids", 6.4, "center");
     const items = full && S.eq ? S.eq.split(/,\s*|;\s*| et (?=\d)/).map(s0 => s0.trim()).filter(Boolean).filter(t0 => !/^bourse/.test(t0)) : [];
     if (full) items.push("Objet personnel (remis par le Maître du Jeu) :");
-    for (let r = 0, yy = 30.5; yy < 14 + hEq - 3; r++, yy += 6) { doc.setDrawColor(...RUL); doc.line(xR + 2, yy + 1.4, xR + wR - 2, yy + 1.4); if (items[r]) val(xR + 3, yy, items[r], fit(items[r], wR - 32, 8.6)); }
-    doc.setDrawColor(...RUL); doc.line(xR + wR - 28, 26, xR + wR - 28, 14 + hEq - 2); doc.line(xR + wR - 16, 26, xR + wR - 16, 14 + hEq - 2);
+    for (let r = 0, yy = 30.5; yy < 14 + hEq - (full ? 9 : 3); r++, yy += 6) { doc.setDrawColor(...RUL); doc.line(xR + 2, yy + 1.4, xR + wR - 2, yy + 1.4); if (items[r]) val(xR + 3, yy, items[r], fit(items[r], wR - 32, 8.6)); }
+    doc.setDrawColor(...RUL); doc.line(xR + wR - 28, 26, xR + wR - 28, 14 + hEq - (full ? 8 : 2)); doc.line(xR + wR - 16, 26, xR + wR - 16, 14 + hEq - (full ? 8 : 2));
     const yBo = 14 + hEq + 3; pan(xR, yBo, wR, 34, "Bourse"); lab(xR + 3, yBo + 10, full && S.purse != null ? `Reste après achats : ${S.purse} po (sur 150)` : "Pièces d'or", 6.4); doc.setDrawColor(...RUL); doc.roundedRect(xR + 3, yBo + 12, wR - 6, 19.5, 1.2, 1.2);
     for (let k = 1; k < 4; k++) doc.line(xR + 5, yBo + 12 + k * 4.9, xR + wR - 5, yBo + 12 + k * 4.9);
     const yHa = yBo + 37; pan(xR, yHa, wR, 283 - yHa, "Objets harmonisés (3 au plus)");
