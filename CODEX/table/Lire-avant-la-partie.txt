@@ -1,0 +1,33 @@
+LA HERSE     /     SÉANCE 1
+Le col des Crocs, nuit de mi-hiver, 1370 CV
+
+Décompressez l’ensemble et ouvrez Ouvrir.html dans un navigateur. Gardez les dossiers Scenes et Plans à côté du fichier HTML. Aucune connexion n’est nécessaire.
+
+POUR LE MENEUR
+
+Depuis la route, enchaînez les images 01, 02 et 02b. Les ornières passent sous la herse puis se séparent autour du puits. En entrant dans la cour, vous avez à gauche la boutique, la forge puis l’étable. Devant vous, la caserne et le grenier. Sur la droite, la guérite puis l’auberge.
+
+L’image 13b montre l’arrivée des trois voyageurs. Krav reste dehors. Pour passer dans la salle avec Sexton et Tibus, ouvrez la vue 04. Les joueurs entrent face à la cheminée. La porte dans leur dos donne sur le puits. À gauche, la trappe de la cave est derrière le comptoir. À droite, l’escalier commence près de la porte, avant les fenêtres.
+
+Sous chaque image, les raccourcis permettent de changer de point de vue. Les vues rapprochées saisissent des moments différents de la même nuit. Consultez les images avant de les montrer. Des indices sont visibles dans le portrait des trois inconnus. Si les assaillants passent la herse, ouvrez la scène 19b. Gardez l’image 20 pour le dénouement.
+
+PROJECTION
+
+La touche F masque les commandes. Échap les rétablit. Pour un deuxième écran, choisissez « Projeter » et déplacez la nouvelle fenêtre. Double-cliquez sur cette fenêtre pour la mettre en plein écran. Pour montrer une seule illustration à distance, vous pouvez également ouvrir son PNG directement dans Scenes.
+
+DÉPLACEMENTS
+
+Les deux cartes de Plans sont les références pour les distances. La grille est facultative. Chaque case mesure 1,50 m de côté. Les fichiers PNG sont fournis sans quadrillage.
+
+• La-Herse.png     4 096 × 4 096 px     64 × 64 cases     64 px par case
+  Le nord est en haut. La route est au sud. La porte mesure deux cases de large. L’enceinte circulaire a un diamètre d’environ 50 cases.
+• Auberge.png      2 688 × 2 304 px     14 × 12 cases     192 px par case
+  L’est est en haut. Le nord est à gauche. Le bâtiment mesure 12 × 10 cases hors marges. La même salle est dessinée sur le plan général, tournée d’un quart de tour vers la droite.
+
+« Tables occupées » dispose les clients de l’auberge. Sur le plan du fort, choisissez « Assaut » pour le combat de la porte ou « Dans la cour » pour la scène 19b. Ce dernier bouton place l’ogre sur quatre cases et les sept kobolds entre le puits et l’entrée de l’auberge. Chaque bouton remplace les pions du plan affiché. Utilisez « Annuler » pour revenir à la position précédente. Les pions restent en mémoire pendant la séance. « Annuler » revient sur une modification du plan courant. Quitter ou recharger la page efface les positions.
+
+Dans l’auberge, B désigne Bramble, V le voyageur, S Sexton. Les pions vert d’eau représentent les soldats, dans l’ordre du portrait 16. Les trois numéros indigo représentent les inconnus de la table sous les fenêtres. Sur la route, l’ogre O occupe quatre cases et les sept kobolds ont chacun un pion rouge. Survolez un pion pour voir son nom.
+
+CONTINUITÉ VISUELLE
+
+Le dossier Continuite rassemble les deux séries de consignes en anglais. Chaque section indique les vues à joindre pour retrouver le lieu et les personnages. Le plan décide des distances. Les peintures servent de référence pour la lumière, les matériaux et les silhouettes.
