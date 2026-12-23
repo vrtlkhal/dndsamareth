@@ -1745,6 +1745,11 @@ async function makePdf() {
       if (line) { font(F.rub, "normal", 10.5, GOLD); ctext(C(line), W / 2, yc + 8, .6); }
     }
 
+    /* Intérieur du cahier en noir sur blanc (la couverture et la quatrième restent en couleur) */
+    const BWS = [[BG,[255,255,255]],[SURF,[255,255,255]],[GOLD,[0,0,0]],[GOLDS,[0,0,0]],[INK,[0,0,0]],[MUT,[45,45,45]],[RED,[0,0,0]],[AME,[0,0,0]],[LINE,[0,0,0]],[VIOD,[0,0,0]],[PAPER,[255,255,255]],[RULE,[0,0,0]]];
+    const BWsave = BWS.map(([a]) => a.slice());
+    const bwOn = () => BWS.forEach(([a, b]) => a.splice(0, 3, ...b)), bwOff = () => BWS.forEach(([a], i) => a.splice(0, 3, ...BWsave[i]));
+    bwOn();
     /* ---------- Page d'index (remplie à la fin, quand les numéros de page sont connus) ---------- */
     page(); const IDX = doc.getNumberOfPages(); const SEC = [];
     page(); const RECAP = doc.getNumberOfPages(); SEC.push(["fiche", "Qui est " + heroName(), RECAP]);
@@ -1829,7 +1834,7 @@ async function makePdf() {
     });
 
     /* ================= Fiche : pages claires à mise en page fixe ================= */
-    const PAP = [251,248,241], VIO = [58,20,110], INKD = [34,24,52], MUTD = [122,112,142], RUL = [208,200,218], GLD = [176,138,34];
+    const PAP = [255,255,255], VIO = [0,0,0], INKD = [0,0,0], MUTD = [45,45,45], RUL = [0,0,0], GLD = [0,0,0];
     const X0 = 14, X1 = W - 14, XW = X1 - X0;
     const sheetPage = () => {
       doc.addPage(); doc.setFillColor(...PAP); doc.rect(0, 0, W, H, "F");
@@ -1839,7 +1844,7 @@ async function makePdf() {
     const pan = (x, yy, w, h, t) => {
       PANS.push([doc.getCurrentPageInfo().pageNumber, x, yy, w, h]);
       doc.setFillColor(255, 255, 255); doc.setDrawColor(...VIO); doc.setLineWidth(.35); doc.roundedRect(x, yy, w, h, 1.8, 1.8, "FD");
-      if (t) { doc.setFillColor(...VIO); doc.roundedRect(x, yy, w, 6, 1.8, 1.8, "F"); doc.rect(x, yy + 3, w, 3, "F"); const T0 = C(t.toUpperCase()); let z = 7.2, cs = .6; font(F.rub, "normal", z, GOLDS); while (z > 4.6 && doc.getTextWidth(T0) + cs * (T0.length - 1) > w - 4) { z -= .2; cs = Math.max(.2, cs - .03); doc.setFontSize(z); } ctext(T0, x + w / 2, yy + 4.3, cs); }
+      if (t) { doc.setDrawColor(0, 0, 0); doc.setLineWidth(.35); doc.line(x, yy + 6, x + w, yy + 6); const T0 = C(t.toUpperCase()); let z = 7.2, cs = .6; font(F.rub, "normal", z, GOLDS); while (z > 4.6 && doc.getTextWidth(T0) + cs * (T0.length - 1) > w - 4) { z -= .2; cs = Math.max(.2, cs - .03); doc.setFontSize(z); } ctext(T0, x + w / 2, yy + 4.3, cs); }
     };
     const lab = (x, yy, t, sz = 6.4, al = "left") => {
       const T0 = C(t.toUpperCase()), pg = doc.getCurrentPageInfo().pageNumber;
@@ -1965,6 +1970,7 @@ async function makePdf() {
       }
     }
     if (S.spell && S.spell.sl) lab(X0 + 4, 83.2, `niv. 1 au départ : ${S.spell.sl}`, 5);
+    lab(X1 - 4, 83.2, "Coche « Prép. » pour chaque sort préparé. Les sorts mineurs sont toujours prêts.", 5, "right");
     const sp0 = (S.spells ? (S.spells.c || []).map(n => ["0", n]).concat((S.spells.l || []).map(n => ["1", n])) : []).concat((S.linSp || []).map(n => ["0", n + " (lignage)"]), S.mi ? S.mi.c.map(n => ["0", n + " (don)"]).concat(S.mi.l.map(n => ["1", n + " (don, 1/repos long)"])) : []);
     const wS = XW / 2 - 1.5;
     [0, 1].forEach(k => {
@@ -2025,9 +2031,10 @@ async function makePdf() {
     }
 
     /* ---------- Quatrième de couverture ---------- */
-    doc.addPage(); doc.setFillColor(...BG); doc.rect(0, 0, W, H, "F");
+    bwOff(); doc.addPage(); doc.setFillColor(...BG); doc.rect(0, 0, W, H, "F");
     if (logo) try { doc.addImage(logo, "PNG", (W - 52) / 2, H - 34 - 35, 52, 35); } catch (e) {}
 
+    bwOn();
     /* ---------- Index ---------- */
     doc.setPage(IDX); y = M + 18;
     font(F.deco, "normal", 22, GOLDS); doc.text("Sommaire", W / 2, y, {align:"center"}); y += 5; sepAt(y, 70); y += 20;
